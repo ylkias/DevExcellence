@@ -12,7 +12,7 @@ A DevExcellence é uma **skill**: um conjunto de instruções que uma ferramenta
 
 Pense nela como um guia de trabalho para a IA. Ela orienta a ferramenta a entender o que você quer, respeitar o código que já existe, desenvolver em etapas e conferir o resultado.
 
-A DevExcellence **não é um modelo de IA e não substitui** ferramentas como Claude Code, Codex ou Cursor. Ela complementa essas ferramentas.
+A DevExcellence **não é um modelo de IA e não substitui** seu agente de programação. Ela complementa ferramentas compatíveis com o padrão Agent Skills, como Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode e outras.
 
 ## O que você pode fazer com ela?
 
@@ -29,64 +29,43 @@ A DevExcellence orienta a IA a entender o projeto, implementar o que foi pedido,
 
 ## Como instalar
 
-Você precisa ter uma ferramenta de programação com IA e o Node.js instalado. A instalação é feita pelo Skills CLI.
+Você pode usar a DevExcellence em diferentes agentes de programação com IA, desde que eles aceitem o padrão Agent Skills. O Skills CLI instala a mesma skill no local reconhecido por cada ferramenta.
 
-### Instalação guiada (recomendada)
+É necessário ter o Node.js 22.20 ou superior para usar a versão atual do Skills CLI.
 
-Abra o terminal. Para instalar somente neste projeto, faça isso na pasta principal do projeto. Execute:
+### Instalar neste projeto (recomendado para começar)
+
+Abra o terminal na pasta principal do projeto e execute:
 
 ```bash
 npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence
 ```
 
-**Não acrescente `--agent`, `--global` ou `--yes`** se deseja usar o assistente interativo.
+Durante a instalação, selecione o agente ou os agentes de IA que você utiliza. Não informe `--agent` quando quiser escolher entre as ferramentas disponíveis.
 
-O instalador identifica as ferramentas de programação disponíveis e, quando necessário, apresenta as escolhas:
+### Instalar para todos os seus projetos
 
-1. **Ferramenta:** selecione Claude Code, Codex, Cursor ou outra ferramenta detectada. Se apenas uma ferramenta for detectada, o instalador pode selecioná-la automaticamente.
-2. **Local da instalação:** escolha **Project** para instalar somente neste projeto ou **Global** para disponibilizar em todos os seus projetos, quando a ferramenta oferecer as duas opções.
-3. **Método:** se aparecer a escolha entre Symlink e Copy, mantenha Symlink (recomendado).
-
-### Atenção para Claude Code
-
-Na lista do instalador, escolha **Claude Code** (identificador técnico: `claude-code`). Não confunda Claude Code com o site claude.ai.
-
-O Skills CLI instala nos locais que Claude Code reconhece:
-
-| Escolha | Pasta |
-|---|---|
-| Project | `.claude/skills/devexcellence/` dentro do projeto |
-| Global | `~/.claude/skills/devexcellence/` no seu usuário |
-
-Para selecionar Claude Code diretamente e ainda escolher o local na etapa seguinte:
+Para disponibilizar a DevExcellence globalmente no seu usuário, execute:
 
 ```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent claude-code
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --global
 ```
 
-Sem `--global` e sem `--yes`, o instalador mantém a escolha interativa do local. A instalação por projeto é o padrão quando o CLI não solicita outro escopo.
+**A diferença:** sem `--global`, a instalação fica no projeto atual (**Project**, padrão). Com `--global`, fica disponível nos projetos do seu usuário (**Global**). O local exato dos arquivos varia conforme o agente; o Skills CLI cuida desse destino.
 
-### Eve e PromptScript
+### Ferramentas compatíveis
 
-Eve e PromptScript aceitam instalação somente por projeto. Selecione esses agentes no instalador; não será oferecida uma opção global para eles.
+Entre os agentes suportados estão Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Windsurf, Cline e diversos outros. A lista muda conforme o Skills CLI evolui; consulte a [lista oficial de agentes suportados](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-Para direcionar a instalação a ambos sem selecionar outros agentes:
-
-```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent eve promptscript
-```
-
-Execute esse comando na pasta principal do projeto.
+Se o instalador perguntar o método, escolha **Symlink** (recomendado). Use **Copy** somente quando links simbólicos não forem adequados ao seu ambiente.
 
 ### Comece a conversar
 
-Depois da instalação, abra uma nova sessão da ferramenta de programação com IA. Entre no projeto e peça o que deseja fazer, usando suas próprias palavras.
+Depois da instalação, inicie uma nova sessão no agente escolhido e abra o projeto. Faça um pedido normal, por exemplo: “Analise este projeto e me ajude a entender por onde podemos começar”.
 
-Você não precisa executar comandos da DevExcellence antes de cada pedido, conhecer checklists ou escrever prompts especiais.
+Você não precisa mencionar DevExcellence, digitar um comando especial ou aprender prompts. Em agentes com ativação implícita, a IA usa a descrição da skill para decidir quando carregá-la.
 
-**Primeira conversa no projeto:** envie uma mensagem natural sobre o projeto — por exemplo, “Oi, me ajude a entender este projeto e por onde podemos começar”. Em ferramentas que oferecem ativação automática, a descrição da DevExcellence permite que ela seja carregada sem você chamar a skill pelo nome.
-
-Consulte o [guia de instalação](docs/INSTALLATION.md) e o [guia de ativação automática](docs/AUTO-ACTIVATION.md) para verificar a instalação e resolver problemas.
+**Importante:** a instalação é multiplataforma, mas a ativação automática depende dos recursos e das regras do agente. Uma ferramenta compatível pode disponibilizar a skill e ainda exigir invocação explícita em algumas situações. Veja o [guia de ativação automática](docs/AUTO-ACTIVATION.md) e o [guia de instalação](docs/INSTALLATION.md).
 
 ## O que a DevExcellence faz durante o desenvolvimento?
 
