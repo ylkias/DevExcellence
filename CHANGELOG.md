@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## Instalação guiada e compatibilidade com Claude Code
+
+- Substitui o comando global para todos os agentes por instalação interativa, permitindo selecionar a ferramenta e o escopo.
+- Documenta o identificador correto `claude-code` e os diretórios `.claude/skills/` e `~/.claude/skills/`.
+- Adiciona comandos de verificação com `skills list` e PowerShell, além de diagnóstico de descoberta no Claude Code.
+- Documenta que Eve e PromptScript aceitam somente instalação por projeto.
+
 ## Qualidade contínua entre alterações
 
 - Define a identificação do padrão de qualidade de cada projeto a partir de instruções, configurações, testes, CI e exemplos existentes.

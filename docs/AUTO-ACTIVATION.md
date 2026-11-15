@@ -21,6 +21,17 @@ Exemplos de primeiras mensagens que devem acionar a DevExcellence quando enviada
 
 Uma mensagem totalmente sem relação com software não deve acionar a skill apenas porque ela está instalada.
 
+No Claude Code, o usuário deve ter instalado no agente **Claude Code** (`claude-code`), e não em outro destino como Cursor ou Codex. O Claude Code procura a skill em `.claude/skills/` no projeto ou `~/.claude/skills/` no escopo pessoal. Depois de instalar, inicie uma nova sessão para verificar a descoberta.
+
+## Verificar a descoberta no Claude Code
+
+Em uma sessão nova do Claude Code, digite `/` e procure `devexcellence`, ou execute diretamente `/devexcellence` como teste de descoberta. Para confirmar o arquivo no terminal:
+
+- Project: `.claude/skills/devexcellence/SKILL.md`
+- Global: `~/.claude/skills/devexcellence/SKILL.md`
+
+O comando `npx skills list -a claude-code` lista as skills registradas pelo Skills CLI para esse agente. Se aparecer na listagem, mas não no Claude Code, confira o caminho e se abriu uma nova sessão. O comando `/doctor` pode ajudar a diagnosticar a instalação do Claude Code.
+
 ## Como a ativação é configurada
 
 1. O campo `description` no cabeçalho de `SKILL.md` declara quando a skill deve ser usada. Essa descrição é o principal sinal de seleção implícita em agentes compatíveis.
@@ -67,3 +78,4 @@ Referências oficiais:
 - [OpenAI — Build skills](https://learn.chatgpt.com/docs/build-skills)
 - [VS Code — Use Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
 - [Agent Skills — Overview](https://agentskills.io/home)
+- [Claude Code — Extend Claude with skills](https://code.claude.com/docs/en/skills)

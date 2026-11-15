@@ -27,41 +27,66 @@ Você pode pedir, por exemplo:
 
 A DevExcellence orienta a IA a entender o projeto, implementar o que foi pedido, testar o que estiver ao alcance das ferramentas e explicar o que foi feito. Também ajuda a manter o padrão de qualidade nas próximas alterações, respeitando a arquitetura, o visual, os testes, a segurança e as convenções já existentes.
 
-## Como começar
+## Como instalar
 
-Você precisa de uma ferramenta de programação com IA e do Node.js instalado no computador. A instalação é feita pelo Skills CLI.
+Você precisa ter uma ferramenta de programação com IA e o Node.js instalado. A instalação é feita pelo Skills CLI.
 
-### 1. Para ferramentas com instalação global
+### Instalação guiada (recomendada)
 
-Abra o terminal e execute:
-
-```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent '*' --global --yes
-```
-
-Essa opção é feita uma vez no computador e deixa a skill disponível em vários projetos, nos agentes compatíveis encontrados pelo instalador.
-
-### 2. Para Eve e PromptScript
-
-Eve e PromptScript também são ferramentas de IA usadas para trabalhar com código, mas o instalador não oferece instalação global para elas.
-
-Para usá-las, abra o terminal **na pasta principal do projeto** e execute:
+Abra o terminal. Para instalar somente neste projeto, faça isso na pasta principal do projeto. Execute:
 
 ```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --yes --agent eve promptscript
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence
 ```
 
-Esse é o mesmo repositório e a mesma DevExcellence. A diferença é que a instalação fica somente no projeto em que o comando foi executado. Repita em cada projeto onde quiser usar a skill.
+**Não acrescente `--agent`, `--global` ou `--yes`** se deseja usar o assistente interativo.
 
-### 3. Comece a conversar
+O instalador identifica as ferramentas de programação disponíveis e, quando necessário, apresenta as escolhas:
 
-Depois da instalação, abra ou reinicie sua ferramenta de programação com IA. Entre no projeto e peça o que deseja fazer, usando suas próprias palavras.
+1. **Ferramenta:** selecione Claude Code, Codex, Cursor ou outra ferramenta detectada. Se apenas uma ferramenta for detectada, o instalador pode selecioná-la automaticamente.
+2. **Local da instalação:** escolha **Project** para instalar somente neste projeto ou **Global** para disponibilizar em todos os seus projetos, quando a ferramenta oferecer as duas opções.
+3. **Método:** se aparecer a escolha entre Symlink e Copy, mantenha Symlink (recomendado).
+
+### Atenção para Claude Code
+
+Na lista do instalador, escolha **Claude Code** (identificador técnico: `claude-code`). Não confunda Claude Code com o site claude.ai.
+
+O Skills CLI instala nos locais que Claude Code reconhece:
+
+| Escolha | Pasta |
+|---|---|
+| Project | `.claude/skills/devexcellence/` dentro do projeto |
+| Global | `~/.claude/skills/devexcellence/` no seu usuário |
+
+Para selecionar Claude Code diretamente e ainda escolher o local na etapa seguinte:
+
+```bash
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent claude-code
+```
+
+Sem `--global` e sem `--yes`, o instalador mantém a escolha interativa do local. A instalação por projeto é o padrão quando o CLI não solicita outro escopo.
+
+### Eve e PromptScript
+
+Eve e PromptScript aceitam instalação somente por projeto. Selecione esses agentes no instalador; não será oferecida uma opção global para eles.
+
+Para direcionar a instalação a ambos sem selecionar outros agentes:
+
+```bash
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent eve promptscript
+```
+
+Execute esse comando na pasta principal do projeto.
+
+### Comece a conversar
+
+Depois da instalação, abra uma nova sessão da ferramenta de programação com IA. Entre no projeto e peça o que deseja fazer, usando suas próprias palavras.
 
 Você não precisa executar comandos da DevExcellence antes de cada pedido, conhecer checklists ou escrever prompts especiais.
 
-**Primeira conversa no projeto:** depois de instalar e reabrir a ferramenta de IA, envie uma mensagem normal sobre o projeto — por exemplo, “Oi, me ajude a começar este projeto”. Em ferramentas que oferecem ativação automática, a descrição da DevExcellence permite que ela seja carregada sem você chamar a skill pelo nome. Na primeira ativação, ela faz uma leitura inicial breve do projeto. Abrir a pasta sem enviar uma mensagem não inicia a skill; a ativação acontece quando a ferramenta recebe seu pedido.
+**Primeira conversa no projeto:** envie uma mensagem natural sobre o projeto — por exemplo, “Oi, me ajude a entender este projeto e por onde podemos começar”. Em ferramentas que oferecem ativação automática, a descrição da DevExcellence permite que ela seja carregada sem você chamar a skill pelo nome.
 
-Consulte o [guia de instalação](docs/INSTALLATION.md) e o [guia de ativação automática](docs/AUTO-ACTIVATION.md) para mais detalhes e solução de problemas.
+Consulte o [guia de instalação](docs/INSTALLATION.md) e o [guia de ativação automática](docs/AUTO-ACTIVATION.md) para verificar a instalação e resolver problemas.
 
 ## O que a DevExcellence faz durante o desenvolvimento?
 
@@ -125,6 +150,7 @@ O uso normal não exige conhecer a estrutura interna. Quem quiser entender o fun
 - [Como funciona o Vibe Coding](docs/VIBECODING.md)
 - [Como a qualidade é mantida](docs/QUALITY-STANDARD.md)
 - [Guia de instalação](docs/INSTALLATION.md)
+- [Ativação automática](docs/AUTO-ACTIVATION.md)
 - [Histórico de alterações](CHANGELOG.md)
 - [Como contribuir](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
@@ -134,4 +160,3 @@ O uso normal não exige conhecer a estrutura interna. Quem quiser entender o fun
 Este projeto é disponibilizado sob a **PolyForm Noncommercial License 1.0.0**. Ela permite uso, estudo, modificação e distribuição para fins não comerciais. O uso comercial não está autorizado por esta licença.
 
 Leia o texto completo em [LICENSE](LICENSE) ou no [site oficial da PolyForm](https://polyformproject.org/licenses/noncommercial/1.0.0).
-

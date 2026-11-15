@@ -1,96 +1,152 @@
 # Como instalar a DevExcellence
 
-Este guia mostra como instalar a DevExcellence na sua ferramenta de programação com IA.
+Este guia orienta a instalação na sua ferramenta de programação com IA. O instalador pode ajudar a escolher a ferramenta e o local de instalação.
 
 ## Antes de começar
 
 Você precisa ter:
 
-- Uma ferramenta de programação com IA que aceite a instalação de skills.
-- Node.js instalado, para executar o comando `npx`.
-- Acesso de leitura ao repositório GitHub enquanto ele estiver privado.
+- Uma ferramenta de programação com IA que aceite Agent Skills.
+- Node.js instalado para executar `npx`. A versão atual do Skills CLI requer Node.js 22.20 ou superior.
+- Acesso de leitura ao GitHub enquanto este repositório estiver privado.
 
 A DevExcellence não instala uma ferramenta de IA para você. Ela adiciona instruções à ferramenta que você já utiliza.
 
-## Escolha como instalar
+## Instalação guiada
 
-Há duas formas de instalação:
-
-- **Global:** você instala uma vez no computador e pode usar a skill em vários projetos, nas ferramentas compatíveis.
-- **Por projeto:** a skill fica disponível somente no projeto em cuja pasta você executou o comando.
-
-Na maioria das ferramentas compatíveis, você pode instalar globalmente. Eve e PromptScript precisam da instalação dentro de cada projeto.
-
-### Opção A — instalação global
-
-Use esta opção para as ferramentas que aceitam skills globais.
-
-Abra o terminal e execute:
+Abra o terminal. Para uma instalação por projeto, execute o comando dentro da pasta principal do projeto. Para uma instalação global, pode executar em qualquer pasta.
 
 ```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent '*' --global --yes
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence
 ```
 
-O instalador procura as ferramentas compatíveis disponíveis no computador e instala a DevExcellence para elas.
+Não acrescente `--agent`, `--global` ou `--yes` quando quiser usar a seleção interativa.
 
-### Opção B — Eve e PromptScript
+### Etapa 1 — escolher a ferramenta
 
-Eve e PromptScript são ferramentas de programação com IA. Elas não aceitam a instalação global da skill pelo Skills CLI.
+O Skills CLI identifica as ferramentas de programação instaladas. Quando houver mais de uma opção ou nenhuma detecção, ele apresenta uma seleção.
 
-Para instalar, abra o terminal **na pasta principal do projeto** em que deseja usar a DevExcellence e execute:
+Escolha o agente que você realmente utiliza. Exemplos:
+
+- Claude Code — selecione **Claude Code**, identificador `claude-code`.
+- Codex — selecione **Codex**, identificador `codex`.
+- Cursor — selecione **Cursor**, identificador `cursor`.
+- Eve — selecione **Eve**, identificador `eve`.
+- PromptScript — selecione **PromptScript**, identificador `promptscript`.
+
+Se somente um agente compatível for detectado, o instalador pode selecioná-lo automaticamente. Isso evita perguntar algo cuja resposta já foi identificada. Você pode direcionar a instalação a um agente específico usando `--agent`.
+
+**Para Claude Code:** escolha Claude Code, não apenas o site claude.ai. A instalação desta página é para Claude Code no terminal, VS Code, JetBrains ou aplicativo Desktop que utilize o ambiente local de Claude Code.
+
+### Etapa 2 — escolher onde instalar
+
+Para os agentes que aceitam os dois escopos, o Skills CLI apresenta a escolha:
+
+| Opção | O que significa | Onde instala no Claude Code |
+|---|---|---|
+| **Project** | Disponível somente no projeto atual. Pode ser compartilhada com a equipe pelo Git. | `.claude/skills/devexcellence/` |
+| **Global** | Disponível nos projetos do seu usuário neste computador. Não precisa ser repetida em cada projeto. | `~/.claude/skills/devexcellence/` |
+
+A escolha Project é adequada quando você quer testar a skill em um projeto ou compartilhá-la com aquela equipe. Escolha Global quando deseja utilizá-la em vários projetos pessoais.
+
+Eve e PromptScript aceitam somente instalação por projeto. Para eles, não há opção global; a instalação fica no projeto atual.
+
+### Etapa 3 — método de instalação
+
+Se o instalador perguntar como instalar:
+
+- **Symlink:** opção recomendada; mantém uma cópia de referência e cria links para os agentes.
+- **Copy:** cria cópias independentes. Use se symlinks não funcionarem no seu ambiente.
+
+## Comando específico para Claude Code
+
+Se você já sabe que usará Claude Code, pode direcionar o agente e ainda receber a pergunta sobre o escopo:
 
 ```bash
-npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --yes --agent eve promptscript
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent claude-code
 ```
 
-A instalação será feita somente nesse projeto. Para usar a DevExcellence em outro projeto com Eve ou PromptScript, repita o comando na pasta principal do outro projeto.
+Sem `--global` e sem `--yes`, o Skills CLI mantém a seleção de escopo. Para instalações não interativas, use o comando acima com `--global` para Global ou sem essa opção para Project, junto com `--yes`.
 
-**Você usará o mesmo repositório e a mesma skill.** Só muda o local em que os arquivos são instalados.
+### Locais corretos no Claude Code
 
-## Como a skill começa a trabalhar automaticamente
+Claude Code procura skills nestes caminhos:
 
-1. Feche e abra novamente sua ferramenta de programação com IA, ou recarregue-a.
-2. Abra o projeto em que a skill está disponível.
-3. Envie uma mensagem normal sobre o projeto. Por exemplo: “Oi, quero começar a trabalhar neste projeto. Me ajude a entender por onde começar.”
+- **Project:** `.claude/skills/devexcellence/SKILL.md`, dentro do repositório.
+- **Global:** `~/.claude/skills/devexcellence/SKILL.md`, dentro da pasta pessoal do usuário.
 
-Em ferramentas que suportam ativação implícita, o agente identifica o pedido pela descrição da DevExcellence e carrega a skill sem que você precise mencionar o nome dela ou digitar um comando. Na primeira ativação, ela faz uma leitura inicial breve do projeto e usa esse contexto para responder ou executar a tarefa.
+No Windows, `~` representa sua pasta de usuário, normalmente `C:\Users\<seu-usuario>`.
 
-**Importante:** instalar a skill a deixa disponível para o agente, mas a seleção automática depende do suporte e das regras de cada ferramenta de IA. A skill só é carregada quando você envia uma mensagem; ela não inicia sozinha em segundo plano ao abrir uma pasta. Consulte [AUTO-ACTIVATION.md](AUTO-ACTIVATION.md) para entender e testar esse comportamento.
+## Depois da instalação
 
-Por exemplo:
+1. Feche a sessão atual e inicie uma nova sessão na ferramenta escolhida.
+2. Se escolheu Project, abra a ferramenta a partir da pasta do projeto onde instalou a skill.
+3. Peça algo relacionado ao projeto com suas próprias palavras.
 
-- "Crie uma página de cadastro de clientes."
-- "Corrija o erro que aparece quando tento salvar."
-- "Melhore o visual desta tela sem mudar as funções."
-- "Adicione filtros por data neste relatório."
+Exemplo: “Oi, analise este projeto e me ajude a identificar por onde devemos começar”.
 
-Não é necessário executar um comando da DevExcellence antes de cada pedido.
+A skill deve poder ser selecionada automaticamente quando o pedido corresponder à sua descrição. Para testar a descoberta no Claude Code, você também pode digitar `/devexcellence` em uma sessão nova. Isso é um teste de diagnóstico, não uma exigência para o uso normal.
 
-## Como atualizar
+## Como confirmar a instalação no Claude Code
 
-Para atualizar a skill, execute novamente o comando correspondente à forma como ela foi instalada:
+No terminal, execute:
 
-- Instalação global: repita o comando da Opção A.
-- Eve ou PromptScript: repita o comando da Opção B dentro da pasta principal do projeto.
+```bash
+npx skills list -a claude-code
+```
 
-## Problemas comuns
+No PowerShell, verifique o arquivo conforme o escopo escolhido.
+
+**Project**, executado na pasta principal do projeto:
+
+```powershell
+Test-Path ".claude\skills\devexcellence\SKILL.md"
+```
+
+**Global:**
+
+```powershell
+Test-Path "$HOME\.claude\skills\devexcellence\SKILL.md"
+```
+
+O resultado esperado é `True`.
+
+No Claude Code, uma nova sessão deve listar a skill ao digitar `/` e procurar por `devexcellence`. Também é possível executar `/doctor` para verificar a configuração da instalação do Claude Code.
+
+## Problemas comuns no Claude Code
+
+**A skill aparece no Skills CLI, mas não no Claude Code**
+
+- Confira se escolheu Claude Code (`claude-code`), não outro agente.
+- Confira se o arquivo está no caminho correto para Project ou Global.
+- Se escolheu Project, abra o Claude Code a partir da raiz do projeto ou de uma subpasta dele.
+- Inicie uma nova sessão para atualizar a lista de skills.
+- Se escolheu Copy, execute novamente a instalação para sincronizar uma atualização; se necessário, teste o modo `--copy` explicitamente.
+
+**A skill foi instalada em outra ferramenta**
+
+Execute novamente a instalação e escolha Claude Code. Se desejar direcionar a instalação:
+
+```bash
+npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --agent claude-code
+```
+
+**Eve ou PromptScript aparecem sem opção Global**
+
+Isso é esperado. Esses agentes aceitam somente instalação por projeto.
 
 **O comando `npx` não é reconhecido**
 
-Instale o Node.js e abra um novo terminal. O comando `npx` é fornecido junto com o ambiente Node.js.
+Instale Node.js 22.20 ou superior e abra um novo terminal.
 
 **O GitHub informa que não tenho acesso ao repositório**
 
-Enquanto o repositório estiver privado, sua conta precisa ter permissão de leitura. Depois que ele for tornado público, qualquer pessoa poderá acessar o código sem convite ou autenticação do repositório.
+Enquanto o repositório estiver privado, sua conta precisa ter permissão de leitura e autenticação configurada. Depois que ele for público, o acesso ao conteúdo não dependerá de convite.
 
-**Eve ou PromptScript aparecem como incompatíveis com instalação global**
+## Atualização
 
-Isso é esperado. Execute o comando da Opção B dentro da pasta do projeto.
-
-**A ferramenta não encontra a skill**
-
-Feche e abra novamente a ferramenta. Confira se instalou no local correto: globalmente para os agentes compatíveis ou dentro da pasta do projeto para Eve e PromptScript.
+Execute novamente o comando de instalação para atualizar a skill. Selecione os mesmos agentes e o mesmo escopo utilizados anteriormente.
 
 ## Para mantenedores
 
-O repositório também possui um CLI opcional para verificações e automações de manutenção. Ele não é necessário para instalar ou usar a skill durante o desenvolvimento. Consulte [CLI.md](CLI.md) somente se você for trabalhar na manutenção do próprio DevExcellence.
+O repositório também possui um CLI opcional para verificações e automações de manutenção. Ele não é necessário para instalar ou usar a skill. Consulte [CLI.md](CLI.md) somente se você for trabalhar na manutenção do próprio DevExcellence.
