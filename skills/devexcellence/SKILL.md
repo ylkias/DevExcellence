@@ -1,6 +1,6 @@
 ---
 name: devexcellence
-description: Default coding companion for a software workspace. Automatically activate at the first conversation in a project, including brief or vague openers such as 'let us get started', and whenever the user wants to understand, plan, create, code, modify, debug, test, review, run, document, or improve an application, website, API, script, automation, UI, or repository. Follow plain-language requests; never require the user to name this skill, use a slash command, or know prompting. Do not activate for clearly unrelated non-software topics.
+description: Use as the coding companion for natural-language software development in an open project. Apply when the user wants to understand, plan, create, modify, debug, test, review, run, document, or improve an application, website, API, script, automation, UI, or repository. Preserve the project's architecture, quality, design, and security. Do not use for requests unrelated to software development.
 ---
 
 # DevExcellence — Vibe Coding Skill
