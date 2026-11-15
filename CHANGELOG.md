@@ -1,11 +1,12 @@
 # Histórico de alterações
 
-## Instalação guiada e compatibilidade com Claude Code
+## Instalação multiplataforma e ativação por agente
 
-- Substitui o comando global para todos os agentes por instalação interativa, permitindo selecionar a ferramenta e o escopo.
-- Documenta o identificador correto `claude-code` e os diretórios `.claude/skills/` e `~/.claude/skills/`.
-- Adiciona comandos de verificação com `skills list` e PowerShell, além de diagnóstico de descoberta no Claude Code.
-- Documenta que Eve e PromptScript aceitam somente instalação por projeto.
+- Prioriza o comando genérico do Skills CLI, sem fixar a instalação ao Claude Code ou a outro agente específico.
+- Documenta instalação por projeto (padrão) e global (`--global`) com a mesma skill.
+- Atualiza a relação de agentes por referência à lista oficial, evitando uma lista fixa que envelhece.
+- Explica que o `SKILL.md` é portátil, enquanto diretórios, descoberta e ativação implícita dependem de cada agente.
+- Corrige a orientação de instalação: o escopo global é selecionado pela opção `--global`, não por uma pergunta universal do CLI.
 
 ## Qualidade contínua entre alterações
 
