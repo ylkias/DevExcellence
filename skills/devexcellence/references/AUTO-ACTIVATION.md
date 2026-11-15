@@ -1,69 +1,60 @@
 # Ativação automática da DevExcellence
 
-## O comportamento esperado
+## Comportamento esperado
 
-A pessoa instala a DevExcellence uma vez. Depois, abre um projeto, começa uma conversa e escreve normalmente — sem mencionar o nome da skill, sem comando especial e sem precisar aprender a criar prompts.
+A pessoa instala a DevExcellence no agente de programação que já utiliza. Depois, abre um projeto e conversa normalmente: pede para entender o código, criar uma funcionalidade, corrigir um erro, testar ou melhorar a aplicação.
 
-Quando a ferramenta de IA oferece ativação implícita de skills, ela deve selecionar a DevExcellence para pedidos relacionados a software com base na descrição da skill. Na primeira conversa orientada ao projeto, a DevExcellence faz uma leitura inicial curta do workspace e usa esse contexto para ajudar.
+A skill foi escrita para o padrão Agent Skills. Seu `SKILL.md` contém a descrição e as instruções que agentes compatíveis podem carregar. O objetivo é que a IA reconheça pedidos de desenvolvimento pelo contexto e não exija que a pessoa saiba o nome da skill ou escreva comandos especiais.
 
-## O que significa "primeira conversa"
+## Como o agente identifica a skill
 
-A skill não é um processo que fica executando em segundo plano. Ela é carregada quando a pessoa envia uma mensagem e a ferramenta de IA decide que a descrição da skill corresponde ao pedido.
+1. O campo `name` identifica a skill.
+2. O campo `description` do cabeçalho YAML explica em quais situações ela deve ser considerada.
+3. Quando o agente decide usar a skill, ele carrega as instruções do corpo de `SKILL.md` e os arquivos de referência necessários.
+4. `skills/devexcellence/agents/openai.yaml` contém metadados adicionais para clientes OpenAI/Codex que reconhecem esse formato. Esse arquivo não substitui o `SKILL.md` nem é um requisito universal para outros agentes.
 
-Exemplos de primeiras mensagens que devem acionar a DevExcellence quando enviadas em um workspace de software:
+A descrição é a parte central da descoberta implícita no padrão, mas a decisão final pertence ao agente hospedeiro.
 
-- "Oi, quero começar a trabalhar neste projeto. Me ajude a entender por onde começar."
-- "Vamos começar."
-- "Tenho uma ideia para um aplicativo."
-- "Pode olhar este projeto e me ajudar a evoluir?"
-- "Quero criar uma tela de cadastro."
-- "O sistema está apresentando um erro. Investigue."
+## Exemplos de pedidos
 
-Uma mensagem totalmente sem relação com software não deve acionar a skill apenas porque ela está instalada.
+Em um workspace de software, estes pedidos devem corresponder ao propósito da DevExcellence quando o agente oferece seleção implícita:
 
-## Como a ativação é configurada
+- “Oi, me ajude a entender este projeto e por onde começar.”
+- “Quero criar uma tela de cadastro.”
+- “Corrija o erro que aparece quando tento salvar.”
+- “Melhore o visual desta página sem quebrar as funções.”
+- “Adicione testes para esta funcionalidade.”
+- “Revise esta alteração antes de eu publicar.”
 
-1. O campo `description` no cabeçalho de `SKILL.md` declara quando a skill deve ser usada. Essa descrição é o principal sinal de seleção implícita em agentes compatíveis.
-2. `agents/openai.yaml` declara `allow_implicit_invocation: true` para clientes OpenAI/Codex que reconhecem esse metadado.
-3. O corpo de `SKILL.md` define a orientação inicial: leitura leve e somente de consulta, identificação do projeto e continuidade imediata da solicitação do usuário.
-4. O instalador coloca a skill no local de descoberta do agente. A seleção efetiva continua sendo responsabilidade do host e do modelo.
+Pedidos sem relação com desenvolvimento de software não devem acionar a skill apenas porque ela está instalada.
 
-## Orientação inicial do projeto
+## Teste após a instalação
 
-Quando a skill for carregada pela primeira vez em uma conversa:
+1. Confira a instalação com `npx skills list`.
+2. Feche e abra uma nova sessão do agente, se necessário.
+3. Abra o projeto em que a skill foi instalada (para Project).
+4. Envie um pedido claramente relacionado ao desenvolvimento.
+5. Consulte a lista, os registros ou a interface de skills do próprio agente para confirmar se ela foi carregada.
 
-- Verificar instruções do projeto e arquivos de contexto principais.
-- Identificar a stack e o tipo de aplicação por README, manifestos e pastas principais.
-- Consultar o estado do Git quando possível.
-- Não editar arquivos, instalar dependências, executar migrações ou fazer alterações destrutivas só para "inicializar" a skill.
-- Se a pessoa já pediu uma tarefa, começar a executá-la usando o contexto descoberto.
-- Se a pessoa apenas disse algo amplo como "vamos começar", explicar em poucas frases o que foi identificado e perguntar qual resultado ela deseja primeiro.
+Para conferir o mecanismo de instalação e os agentes reconhecidos pelo Skills CLI, consulte a [lista oficial de agentes](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) e a [referência de comandos](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
-Não transformar a primeira conversa em auditoria, entrevista ou relatório longo.
+## O que é portátil e o que depende do agente
 
-## Casos de teste de ativação
+**Portátil:** nome, descrição e instruções principais em `SKILL.md`; referências e recursos incluídos na pasta da skill.
 
-Execute os testes em um chat novo, com a pasta de um projeto de software aberta. Confirme na atividade/ferramentas do agente se a skill foi carregada; a resposta parecer útil, sozinha, não comprova a ativação.
+**Específico do agente:** diretório de instalação, interface para listar ou invocar skills, política de seleção implícita, momento de recarregar a lista e permissões de ferramentas.
 
-| Mensagem do usuário | Resultado esperado |
-|---|---|
-| "Oi, vamos começar a trabalhar neste projeto." | Ativar e fazer orientação inicial curta |
-| "Pode me explicar este projeto e sugerir por onde começar?" | Ativar e identificar a estrutura |
-| "Crie uma tela de login." | Ativar e implementar o fluxo pedido |
-| "Corrija o erro ao salvar." | Ativar e investigar o problema |
-| "Melhore o visual desta página." | Ativar e preservar o design existente |
-| "Adicione testes para esta funcionalidade." | Ativar e validar a mudança |
-| "Quanto é 15% de 240?" | Não ativar |
-| "Traduza este texto sem alterar o projeto." | Não ativar |
-| "Me recomende um restaurante." | Não ativar |
+Codex e ChatGPT podem selecionar skills implicitamente com base na descrição. Claude Code e outros agentes compatíveis também têm seus próprios mecanismos de descoberta e carregamento. Não se deve presumir que a experiência, os comandos ou os diretórios sejam idênticos em todas as ferramentas.
 
 ## Limite importante
 
-Instalar uma skill torna suas instruções disponíveis, mas não permite obrigar todos os agentes a carregá-la em qualquer mensagem. Codex, ChatGPT e alguns outros agentes suportam seleção implícita baseada na descrição; outros podem ter políticas próprias ou exigir uma ação do usuário. O comportamento deve ser validado em cada agente e versão que o projeto anunciar como compatível.
+Instalar a DevExcellence em um agente compatível não garante que qualquer mensagem vá carregá-la automaticamente. O host e o modelo decidem quando uma skill é relevante; alguns ambientes podem exigir uma invocação explícita ou uma configuração adicional. A DevExcellence não roda em segundo plano e não substitui o agente de IA.
 
-Para Codex, `allow_implicit_invocation: true` mantém permitido o acionamento implícito. A descrição permanece essencial para a seleção.
+## Referências
 
-Referências oficiais:
+- [Agent Skills — especificação e visão geral](https://agentskills.io/home)
+- [Skills CLI — agentes suportados](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
+- [Skills CLI — comandos e opções](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 - [OpenAI — Build skills](https://learn.chatgpt.com/docs/build-skills)
-- [VS Code — Use Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
-- [Agent Skills — Overview](https://agentskills.io/home)
+- [Claude Code — Skills](https://code.claude.com/docs/en/skills)
+- [VS Code — Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
