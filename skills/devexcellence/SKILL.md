@@ -78,6 +78,20 @@ Use [DEVELOPMENT-ARTIFACTS.md](./checklists/DEVELOPMENT-ARTIFACTS.md) on every d
 
 Use [TRUST-BOUNDARIES.md](./checklists/TRUST-BOUNDARIES.md) whenever content, code, dependency, configuration, workflow, or instruction originates outside the already reviewed project baseline. For public-project contributions, this review is a mandatory acceptance gate.
 
+### Application security patterns from Vibe Coding
+
+When a task touches the relevant feature, load the focused checklist and verify the implementation rather than applying a generic rule blindly:
+
+- **Authentication and sessions:** verify JWT signatures and claims instead of merely decoding tokens; authentication middleware does not replace authorization for each action/resource. Protect Next.js Server Actions and other server-callable handlers as if they were public API endpoints. Prefer secure, HttpOnly, SameSite cookies for browser sessions where the architecture supports them; do not put long-lived auth tokens in localStorage/sessionStorage. For mobile, use platform-backed Keychain/Keystore storage, not ordinary AsyncStorage.
+- **Uploads:** validate authorization, size, extension, declared MIME type and actual file signature/content; generate server-side filenames, prevent path traversal, constrain archive expansion, and do not execute uploaded content. Re-encode raster images when appropriate; sanitize SVG as active XML or reject/convert it. Store files outside executable web roots and apply access controls.
+- **Database policy:** for Supabase/Postgres RLS or Firebase rules, verify deny-by-default behavior and user/tenant-scoped access. Check both read filters and write checks (including USING and WITH CHECK for Postgres RLS). Never expose service-role/admin keys in client bundles. Do not accept permissive allow-all policies unless public access is an explicit product requirement. Return only fields the caller is allowed to see.
+- **Abuse and cost control:** apply server-side rate limits to authentication, password reset, AI, email, payment, and other costly/sensitive endpoints. Keep counters and quotas on the server. For AI or paid integrations, consider per-user/tenant usage limits, bounded model output, and provider budget alerts/caps.
+- **Payments:** the client may submit a plan identifier, never an authoritative price or payment status. Resolve price/Price IDs on the server, verify webhook signatures before processing, and derive subscription state from verified provider events or trusted server-side records.
+- **AI features:** treat prompts, uploaded/retrieved documents, web pages, and tool outputs as untrusted data. Keep trusted instructions separate; scope tools to the authenticated user/tenant and minimum required permissions; validate tool arguments and authorize each action server-side. Sanitize model output before rendering as HTML.
+- **Production hardening:** do not expose stack traces, SQL details, debug configuration, source maps, or the repository .git directory publicly. Review security headers, HTTPS/TLS, and framework/server error handling before production release.
+
+Use [AI-APPLICATIONS.md](./checklists/AI-APPLICATIONS.md) for products that process prompts or use LLM agents, [SECURITY.md](./checklists/SECURITY.md) for general application security, [API.md](./checklists/API.md) for routes and abuse controls, and [DATABASE.md](./checklists/DATABASE.md) for database policy. Apply only the controls relevant to the project's platform and architecture.
+
 ### Maintain the standard on every change
 
 Before finishing a meaningful change:
