@@ -49,6 +49,20 @@ Use durable project evidence to understand what "good" means for this specific p
 
 Follow explicit project rules first, then its established conventions, while never repeating a known security flaw or deliberately preserving a defect. If important rules conflict or a standard would materially affect the implementation, explain the conflict and ask only when needed. Do not impose personal preferences or replace the project's stack without a good reason.
 
+### Mandatory development-artifact hygiene
+
+**On every software-development task, check for and clean up Vibe Coding leftovers. This is not optional and does not depend on the user asking for a security review.**
+
+1. At the start of the task, inspect the project source and configuration for temporary runtime endpoints (test/debug/dev/mock/fake/seed routes), hardcoded keys/secrets, development credentials, fake authentication, and authorization bypasses.
+2. Before handoff, repeat the check against the final diff and relevant route/configuration files.
+3. Remove confirmed temporary or unused development endpoints from application runtime, including route registrations and stale references. Never leave debug/test-only application routes exposed in production.
+4. Remove hardcoded credentials and replace required values with environment-variable or secret-manager configuration. Keep only unmistakable placeholders in `.env.example`; ensure real secret files are ignored.
+5. Do not delete legitimate business endpoints or automated test files simply because their names contain "test" or "debug". Inspect purpose, callers, middleware, environment, and production exposure first. Ask before deletion when the business purpose is uncertain.
+6. Never print secret values. If a credential was committed or exposed, recommend revocation/rotation; removing it from the current file does not revoke it.
+7. Run relevant tests/build checks after cleanup and report what was actually inspected, removed, or left unresolved.
+
+Use [DEVELOPMENT-ARTIFACTS.md](./checklists/DEVELOPMENT-ARTIFACTS.md) on every development task. This hygiene check is mandatory even when the requested feature is small or unrelated to security.
+
 ### Maintain the standard on every change
 
 Before finishing a meaningful change:
@@ -149,15 +163,15 @@ Do not produce a long audit report for an ordinary feature request.
 Security is built into implementation decisions; it is not a reason to turn every vibe-coding task into a full security audit.
 
 Always apply the relevant baseline:
-- never expose API keys, passwords, private keys, session tokens, or personal data in source or client-side code;
+- never hardcode API keys, passwords, private keys, session tokens, database credentials, signing secrets, development credentials, or personal data in source, committed configuration, or client-side code;
 - validate untrusted input and enforce authorization on the server for protected operations;
-- do not create public admin routes, hardcoded credentials, unsafe command execution, or fake authentication;
+- do not create test/debug/development-only runtime endpoints, public admin routes, hardcoded credentials, master tokens, authentication bypasses, unsafe command execution, or fake authentication;
 - use safe database queries and preserve tenant/user data boundaries where applicable;
 - avoid destructive data/schema changes, external spending, production changes, and deployments without explicit approval;
 - use synthetic data in examples and tests;
 - mention material risks and unverified security assumptions without claiming certification.
 
-Load `checklists/SECURITY.md`, `API.md`, `DATABASE.md`, `PRIVACY-LGPD.md`, or other domain checklists only when the task or code reveals a relevant risk, or the user explicitly asks for a security review. A full AppSec/SAST/DAST/pentest workflow is out of scope unless requested.
+The `checklists/DEVELOPMENT-ARTIFACTS.md` hygiene check is mandatory on every development task. Load `checklists/SECURITY.md`, `API.md`, `DATABASE.md`, `PRIVACY-LGPD.md`, or other domain checklists when the task or code reveals additional relevant risks, or the user explicitly asks for a security review. A full AppSec/SAST/DAST/pentest workflow is out of scope unless requested.
 
 ## Token and context efficiency
 
