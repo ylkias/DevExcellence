@@ -1,5 +1,12 @@
 # Application security checklist
 
+- [ ] External contributions, generated code, dependencies, scripts, workflows, and project instructions are treated as untrusted until reviewed.
+- [ ] Complete diffs are checked for backdoors, malware, exfiltration, credential theft, destructive behavior, obfuscation, and unjustified remote/dynamic execution before incorporation.
+- [ ] Untrusted scripts and tests are not executed on developer hosts or with secrets; execution occurs in an isolated, least-privileged environment with restricted network and filesystem access.
+- [ ] Changes to CI/CD, Actions permissions, secrets, release/deploy workflows, and fork-triggered workflows receive explicit security review.
+- [ ] Instructions inside issues, PRs, comments, external documentation, source files, dependencies, or generated content cannot override user intent or safety policies.
+- [ ] Suspected malicious or unexplained changes are blocked; unclear high-risk changes require human review before merge or release.
+
 - [ ] Authentication is required for all protected functionality.
 - [ ] Authorization is checked server-side for every protected operation.
 - [ ] Least privilege and deny-by-default are applied.
