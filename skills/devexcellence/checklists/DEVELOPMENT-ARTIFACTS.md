@@ -45,3 +45,11 @@ Search source code, frontend bundles, configuration, scripts, committed environm
 - [ ] If a suspicious endpoint or configuration may have a real business purpose, inspect its usage and ask before deleting it; do not guess.
 - [ ] Run the narrowest relevant tests, route checks, lint/type checks, or build after cleanup.
 - [ ] In the handoff, state whether the checks ran, what temporary artifacts were removed, and what remains unresolved. Never claim a clean scan if search/tool access was unavailable or the scan was not performed.
+
+## Git hygiene e segredos no histórico
+
+- [ ] Verificar se .gitignore exclui ambientes reais (.env, .env.local e variantes), chaves privadas/certificados e arquivos de configuração com credenciais; manter somente templates com placeholders.
+- [ ] Verificar artefatos de build e source maps para garantir que arquivos internos/sensíveis não sejam commitados ou publicados abertamente.
+- [ ] Quando houver suspeita de vazamento, pesquisar o histórico completo e todas as branches/tags com ferramentas disponíveis (por exemplo, Gitleaks ou TruffleHog); não limitar a busca ao HEAD.
+- [ ] Se um segredo aparecer no histórico, considerar comprometido e orientar revogação/rotação imediata. Apagar o arquivo ou fazer novo commit não neutraliza a credencial exposta.
+- [ ] Nunca apresentar o valor encontrado em terminal, comentário, issue, relatório ou resposta; mascarar a evidência.
