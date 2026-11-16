@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## Auditoria integral obrigatória em toda tarefa
+
+- Remove seleção adaptativa de checklists e exige revisão dos 20 domínios em toda tarefa de desenvolvimento.
+- Determina auditoria integral antes e depois de cada alteração, incluindo projeto completo, rotas/endpoints, dependências, segurança, qualidade, privacidade, entrega e operação.
+- Define estados Pass, Fail, Not verified, Blocked e Not applicable com evidências e cobertura.
+- Adiciona protocolo FULL-AUDIT e relatório padronizado; falhas críticas bloqueiam aprovação para release/deploy.
+- Atualiza as regras de eficiência de contexto: reduzir tokens no relatório, nunca na cobertura das verificações.
+
 ## Ampliação da segurança para aplicações Vibe Coding
 
 - Acrescenta revisão de uploads: assinatura/conteúdo real, MIME, extensão, limites, path traversal, decompression bombs e sanitização/reprocessamento de imagens/SVG.
