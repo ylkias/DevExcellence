@@ -18,3 +18,15 @@
 ## Critério de aceite
 
 A origem, versão, integridade e risco das dependências relevantes são rastreáveis. Exceções possuem justificativa e responsável.
+
+## Revisão de contribuições e código externo (obrigatória antes de incorporar)
+
+- [ ] Toda contribuição, fork, patch, snippet, template, binário e conteúdo externo é tratado como não confiável, independentemente da reputação do autor.
+- [ ] Diff integral e arquivos adicionados/modificados/removidos são revisados antes de incorporar.
+- [ ] Scripts de instalação e lifecycle, hooks, plugins, actions e comandos de build/test são inspecionados antes de execução.
+- [ ] Dependências novas são justificadas, verificadas por origem, versão, integridade, mantenedor, scripts de instalação e dependências transitivas.
+- [ ] Código ofuscado, comportamento remoto/dinâmico, telemetria não declarada, exfiltração, backdoor, shell reverso ou comportamento destrutivo bloqueia a contribuição até esclarecimento.
+- [ ] Workflows de PR/fork não recebem secrets nem permissões excessivas; revisar em especial pull_request_target, checkout de forks, publicação e deploy.
+- [ ] Execução de código não confiável ocorre somente em ambiente descartável, sem segredos, com menor privilégio, filesystem e rede restritos.
+- [ ] Scanners e CI complementam, mas não substituem, revisão do diff e aprovação humana para mudanças de alto risco.
+- [ ] Contribuições que não podem ser compreendidas e validadas não são incorporadas.
