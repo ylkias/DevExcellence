@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## Higiene obrigatória contra resíduos de Vibe Coding
+
+- Torna obrigatória, em toda tarefa de desenvolvimento, a busca por endpoints temporários de teste/debug/dev/mock e resíduos deixados durante prototipação.
+- Exige remover rotas temporárias confirmadas do runtime, preservando endpoints legítimos e testes automatizados.
+- Proíbe hardcode de API keys, tokens, senhas, credenciais de desenvolvimento, bypasses e segredos; orienta uso de variáveis de ambiente/secret manager.
+- Adiciona checklist dedicado para inspeção inicial e verificação final, tratamento seguro de segredos expostos e evidência do que foi removido.
+
 ## Instalação multiplataforma e ativação por agente
 
 - Prioriza o comando genérico do Skills CLI, sem fixar a instalação ao Claude Code ou a outro agente específico.
