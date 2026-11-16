@@ -1,36 +1,38 @@
-# Padrão contínuo de qualidade
+# Padrão contínuo de qualidade com auditoria integral
 
-A DevExcellence não deve apenas ajudar a criar a primeira versão de um projeto. Ela deve ajudar a manter a qualidade enquanto o projeto cresce.
+A DevExcellence não deve apenas ajudar a criar a primeira versão de um projeto. Deve auditar e preservar o padrão de qualidade do projeto inteiro em toda tarefa de desenvolvimento.
 
-## O que significa manter a qualidade?
+## Regra
 
-Cada nova funcionalidade, correção ou melhoria deve respeitar os padrões que o projeto já utiliza. Isso inclui:
+- No início de cada tarefa, executar a auditoria integral descrita em `checklists/FULL-AUDIT.md`.
+- Ler e avaliar os 20 checklists, sem seleção adaptativa.
+- Revisar todo o projeto e suas configurações, não apenas os arquivos que serão modificados.
+- Após a implementação, repetir as verificações integrais no estado final.
+- Marcar itens como Pass, Fail, Not verified, Blocked ou Not applicable, sempre com evidência ou justificativa.
 
-- organização da arquitetura e do código;
-- nomenclatura, formatação e tratamento de erros;
-- componentes visuais e experiência do usuário;
-- acessibilidade e responsividade;
-- testes e prevenção de regressões;
-- segurança, permissões e proteção dos dados;
-- documentação, integrações e contratos existentes.
+## Padrões avaliados em todas as tarefas
 
-A skill deve entender esse padrão a partir das instruções, configurações, testes e exemplos bem mantidos do próprio projeto. Ela não deve impor uma arquitetura ou estilo diferente sem motivo.
+- Arquitetura, organização, nomenclatura, formatação e integridade do código.
+- Funcionalidades, contratos, endpoints, handlers, rotas órfãs e integrações.
+- UX/UI, responsividade e acessibilidade.
+- Testes, regressões, build, typecheck e gates de entrega.
+- Segurança, identidade, permissões, segredos, uploads, abuso e hardening.
+- Banco, integridade transacional, isolamento multi-tenant, privacidade e LGPD.
+- Dependências, cadeia de suprimentos, código externo e instruções não confiáveis.
+- Performance, resiliência, observabilidade, backups e recuperação.
+- Internacionalização, localização e formatação quando aplicáveis.
 
-## O padrão continua valendo nas próximas conversas
+## Remediação
 
-Quando a pessoa voltar ao projeto em outro chat, a ferramenta deve consultar novamente as instruções e configurações relevantes que estão salvas no repositório. Assim, a continuidade não depende de a IA lembrar de conversas anteriores.
+Corrigir os achados confirmados que sejam seguros e estejam no escopo. Registrar riscos existentes fora do escopo. Não apagar rotas ou dados com uso externo incerto, não executar ações destrutivas e não alterar produção sem aprovação.
 
-## Cada mudança precisa preservar o que já funciona
+Achados críticos impedem considerar a entrega pronta para release/deploy. Achados altos exigem correção ou aceitação formal do risco.
 
-A implementação deve ser validada de acordo com o risco:
+## Evidência
 
-- mudanças pequenas recebem verificações direcionadas;
-- novas funcionalidades recebem testes dos principais fluxos;
-- mudanças em autenticação, permissões e dados recebem verificações de acesso e segurança;
-- mudanças em banco, integrações e publicação recebem verificações adicionais conforme necessário.
+Uma verificação só passa quando foi executada e há evidência. Ausência de ferramenta, acesso ou ambiente deve ser marcada como Not verified ou Blocked. Não afirmar conformidade, segurança ou qualidade total com base apenas em build, teste pontual ou scanner.
 
-Se uma verificação não puder ser executada, isso deve ser informado. A skill não pode afirmar que tudo está aprovado sem evidência.
+## Sem redução de cobertura
 
-## Sem burocracia
+Uma alteração pequena recebe a mesma cobertura de auditoria. A implementação pode ser pequena; a verificação do projeto continua integral. Reduzir a saída do relatório é permitido; omitir checks não é.
 
-Manter qualidade não significa fazer auditoria completa a cada pedido. Significa escolher as verificações certas, preservar o que funciona, corrigir problemas reais e evitar que novas alterações reduzam a qualidade do projeto.
