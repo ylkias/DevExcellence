@@ -1,5 +1,9 @@
 # Security policy
 
+## Public contributions and untrusted code
+
+All public contributions, pull requests, dependencies, scripts, build workflows, and generated content are untrusted until reviewed. Do not execute unreviewed contribution code with credentials or on privileged developer machines. Maintainers may reject or quarantine changes with suspicious, obfuscated, destructive, or unexplained behavior. Passing CI is not proof that a contribution is safe.
+
 Do not publish exploit details for an unpatched vulnerability in a public issue.
 
 When reporting a security concern, include the affected version/commit, impact, safe reproduction steps in an authorized environment, and a suggested mitigation. Do not submit credentials, personal data, production dumps, or sensitive customer information.
