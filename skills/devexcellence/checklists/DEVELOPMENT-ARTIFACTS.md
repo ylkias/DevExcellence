@@ -1,0 +1,47 @@
+# Vibe-coding development artifact and hardcoded-secret cleanup
+
+This checklist is mandatory for every software-development task, not only tasks explicitly described as security work.
+
+## When to check
+
+- [ ] At the beginning of each development task, inspect the existing workspace for temporary development routes, debug/test endpoints, hardcoded credentials, and development-only bypasses.
+- [ ] Before handing off the task, repeat the check against the final diff and the relevant application/configuration files.
+- [ ] On a newly opened project, perform one workspace-level baseline scan. On later tasks, inspect the changed files and the affected route/configuration areas; repeat a broader scan when route, authentication, configuration, or deployment surfaces change.
+- [ ] Search tracked and untracked project source/configuration. Exclude dependency folders, generated output, build artifacts, minified bundles, and vendored code to reduce noise. Never print discovered secret values in logs or the response.
+
+## Temporary test and debug endpoints
+
+Inspect route declarations, controllers, router registrations, middleware, and handler implementations across the project's actual framework. Look for development leftovers such as routes or handlers named or behaving like `/test`, `/testing`, `/debug`, `/dev`, `/mock`, `/fake`, `/seed`, `/temporary`, or endpoints that expose environment/configuration, dump data, return forced success, reset databases, create test users, or bypass authentication.
+
+- [ ] Determine the purpose and exposure of each suspicious route by reading its handler, registration, callers, documentation, and environment conditions. A name match alone is not proof that a route is disposable.
+- [ ] Remove confirmed temporary, unused, or Vibe Coding-generated test/debug endpoints from the application runtime. Remove their route registration and stale production references as well.
+- [ ] Do not leave a test-only route available in a production build. If a test harness is genuinely required, keep it in the automated test/tooling layer and ensure it cannot be deployed as an application endpoint.
+- [ ] Preserve legitimate product endpoints even when their names contain words such as "test" or "debug"; do not delete a route that has a documented business purpose merely because of its name.
+- [ ] Preserve unit, integration, contract, and end-to-end test files, fixtures, mocks, and test utilities that belong to the test suite. The rule is to remove temporary runtime endpoints, not automated tests.
+- [ ] Add or update automated tests when removing or changing a route so that the intended route inventory and access controls remain verified.
+
+## Hardcoded keys, secrets, and development credentials
+
+Search source code, frontend bundles, configuration, scripts, committed environment files, examples, CI files, and the final diff for literal credentials and suspicious assignments such as API keys, access keys, client secrets, private keys, passwords, bearer tokens, signing secrets, database credentials, and service-account credentials.
+
+- [ ] Never add or retain a real API key, token, password, private key, connection credential, or signing secret in source code, client-side code, committed configuration, logs, screenshots, test output, or documentation.
+- [ ] Do not hardcode development/test credentials, shared admin passwords, master tokens, bypass codes, or valid-looking fake keys in application code. A credential created only to make a Vibe Coding demo work is not an acceptable implementation.
+- [ ] Read required secrets from environment variables or an approved secret manager. Keep secret access server-side; never expose private values through public frontend variables or API responses.
+- [ ] Validate required configuration at startup and fail safely with a message naming the missing variable, never its value.
+- [ ] Keep an `.env.example` with variable names and unmistakable placeholders only (for example `CHANGE_ME`); never copy real values into it. Ensure real `.env*` files and credential files are ignored by Git, except explicitly approved templates such as `.env.example`.
+- [ ] Distinguish genuine secrets from public identifiers/configuration (for example provider publishable keys). Verify intended exposure, provider restrictions, and environment before classifying; do not remove public configuration blindly.
+- [ ] Remove confirmed hardcoded secrets from the working tree and replace required configuration with environment/secret-manager references. Mask values in all reports.
+- [ ] If a secret was committed or otherwise exposed, treat it as compromised: recommend immediate revocation/rotation. Removing it from the latest file does not make the old credential safe. Do not rewrite Git history without explicit approval.
+
+## Development-only bypasses and unsafe shortcuts
+
+- [ ] Remove fake authentication, fixed test/admin accounts, magic headers, master passwords, hardcoded OTPs, disabled authorization, permissive CORS added for convenience, debug switches enabled by default, and mock responses wired into production paths.
+- [ ] Keep mocks and fixtures inside the test boundary; ensure production code uses the real authenticated and authorized flow.
+- [ ] Move environment-specific service URLs and endpoints into environment-aware configuration when they differ between local, test, staging, and production. Do not break legitimate local test configuration.
+
+## Cleanup and evidence
+
+- [ ] Automatically clean up a finding when it is clearly a temporary development artifact and its removal does not alter a legitimate product workflow.
+- [ ] If a suspicious endpoint or configuration may have a real business purpose, inspect its usage and ask before deleting it; do not guess.
+- [ ] Run the narrowest relevant tests, route checks, lint/type checks, or build after cleanup.
+- [ ] In the handoff, state whether the checks ran, what temporary artifacts were removed, and what remains unresolved. Never claim a clean scan if search/tool access was unavailable or the scan was not performed.
