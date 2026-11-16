@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## Ampliação da segurança para aplicações Vibe Coding
+
+- Acrescenta revisão de uploads: assinatura/conteúdo real, MIME, extensão, limites, path traversal, decompression bombs e sanitização/reprocessamento de imagens/SVG.
+- Reforça armazenamento seguro de tokens web/mobile, validação de JWT, autorização server-side em Server Actions e proteção de campos contra mass assignment.
+- Inclui políticas RLS/Firestore, isolamento por usuário/tenant, separação de dados sensíveis e proteção de chaves privilegiadas.
+- Adiciona limites de abuso e custo server-side para login, IA, email e pagamentos, além de preços definidos no servidor e verificação de assinaturas de webhooks.
+- Introduz checklist específico para prompt injection em aplicações com IA, escopo mínimo de ferramentas e sanitização de saídas.
+- Reforça hardening de produção para source maps, stack traces, security headers e exposição da pasta .git.
+- Expande o inventário de rotas órfãs para considerar clientes externos, webhooks, jobs, documentação e telemetria antes de remoção.
+
 ## Confiança zero para contribuições e conteúdo público
 
 - Define toda contribuição, dependência, script, workflow, prompt e conteúdo externo como não confiável até revisão.
