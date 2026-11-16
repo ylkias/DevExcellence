@@ -20,6 +20,19 @@ Não é necessário fazer parte de uma organização ou ter autorização especi
 - Não envie senhas, tokens, chaves de API, dados pessoais ou código de terceiros sem autorização.
 - Não envie código obtido em empresas, clientes ou projetos protegidos por confidencialidade sem ter direito de compartilhá-lo.
 
+## Segurança das contribuições públicas
+
+Como o repositório é público, **toda contribuição é considerada não confiável até passar por revisão**. Isso vale para código, documentação, exemplos, dependências, scripts, workflows, Actions, configurações, prompts, skills e arquivos de automação.
+
+- Não inclua backdoors, malware, coleta ou envio não declarado de dados, credenciais, execução remota injustificada, código ofuscado ou comandos destrutivos.
+- Não inclua dependências ou scripts de instalação sem necessidade clara e justificativa.
+- Não adicione secrets, tokens ou credenciais de teste hardcoded.
+- Não inclua instruções destinadas a fazer agentes ignorarem regras de segurança, revelarem segredos ou executarem comandos não relacionados à contribuição.
+- Toda contribuição será inspecionada; aprovação de CI, autoria conhecida ou funcionamento aparente não substituem revisão de segurança.
+- Contribuições com comportamento suspeito, não explicado ou impossível de validar serão recusadas. Alterações de autenticação, CI/CD, dependências, publicação e acesso a dados podem exigir revisão humana adicional.
+
+Mantenedores não devem executar scripts, binários, workflows ou testes de uma contribuição não revisada em máquinas ou ambientes que contenham credenciais. A validação deve ocorrer em ambiente isolado e com privilégios mínimos.
+
 ## Como enviar uma contribuição
 
 1. Faça uma cópia (fork) do repositório para sua conta GitHub.
