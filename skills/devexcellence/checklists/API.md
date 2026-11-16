@@ -1,13 +1,15 @@
 # API and route checklist
 
-- [ ] Route inventory includes path, method, handler, and middleware.
+- [ ] Route inventory includes path, method, handler, middleware, access classification, and intended consumer.
 - [ ] Routes are classified as public, authenticated, or privileged.
 - [ ] Public routes are intentional, minimal, and documented.
 - [ ] Runtime route inventory was checked for temporary test/debug/dev/mock/fake/seed endpoints left by development; confirmed temporary routes are removed before handoff.
-- [ ] A route is not deleted from a name match alone: inspect handler purpose, callers, documentation, middleware, and production exposure; preserve legitimate product routes.
+- [ ] A route is not deleted from a name match alone: inspect handler purpose, callers, documentation, middleware, logs/traffic, mobile clients, webhooks, scheduled jobs, and external integrations; preserve legitimate product routes.
+- [ ] Candidate orphan routes are classified as active, externally consumed, deprecated, or unreferenced; confirm with route registration, code references, API specs, access logs/telemetry and owners before removal. No frontend reference alone does not prove an endpoint is unused.
 - [ ] Automated test files and test harnesses remain in the test layer and cannot be deployed as application endpoints.
 - [ ] Admin, debug, internal, maintenance, and metrics endpoints are protected.
-- [ ] Authentication and authorization are enforced server-side.
+- [ ] Authentication and authorization are enforced server-side for every route, RPC and Server Action; middleware/session validation alone does not prove object-level permission.
+- [ ] JWTs are signature-verified with expected algorithm, issuer, audience, expiry and relevant claims; decode-only validation is rejected.
 - [ ] Object and tenant access is validated for every relevant request.
 - [ ] Request schemas, IDs, filters, sorting, and payload sizes are validated.
 - [ ] Every field has intentional type, format, min/max length, numeric range, precision/scale, and allowed values.
@@ -15,9 +17,14 @@
 - [ ] Frontend validation is duplicated by authoritative server-side validation.
 - [ ] Boundary tests cover min/max, just-outside limits, null/empty, whitespace, malformed input, and Unicode.
 - [ ] Pagination has stable ordering and bounded page size.
-- [ ] Rate limits and abuse protections are appropriate.
+- [ ] Rate limits and abuse protections are enforced server-side for login, signup, password reset, AI, email, payment and other sensitive/costly endpoints; frontend-only counters are not security controls.
+- [ ] AI/LLM endpoints enforce bounded input/output, timeout, concurrency, per-user/tenant quotas and cost controls appropriate to the product.
 - [ ] CORS and CSRF controls match the authentication model.
-- [ ] Error responses do not leak stack traces or sensitive internals.
+- [ ] Error responses do not leak stack traces, SQL details, paths, secrets or sensitive internals.
+- [ ] API responses use explicit field allowlists/DTOs; update handlers do not blindly persist request bodies or permit mass assignment.
+- [ ] Payment amounts and plan/Price IDs are determined by the server; client-submitted price or payment-success flags are never authoritative.
+- [ ] Payment webhooks validate provider signatures before processing events; subscription state is based on verified events or trusted server-side records.
+- [ ] Upload routes validate authorization, size, extension, declared MIME and actual file signature/content; filenames are generated server-side and archive expansion is bounded.
 - [ ] No route returns environment variables, secrets, keys, internal configuration, forced mock success, or test data through a development-only handler.
 - [ ] Outbound calls have timeouts and bounded retries.
 - [ ] API contracts, versioning, and compatibility are tested.
