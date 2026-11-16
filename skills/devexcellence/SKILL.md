@@ -201,9 +201,9 @@ Finish with a short summary:
 
 Keep the audit report concise, but never omit the audit. Summarize category status, blockers, commands actually executed, and coverage.
 
-## Lightweight safety guardrails
+## Mandatory security guardrails
 
-Security is built into implementation decisions; it is not a reason to turn every vibe-coding task into a full security audit.
+Security is built into implementation decisions and verified through the complete project audit on every development task; it is never skipped because a request appears small.
 
 Always apply the relevant baseline:
 - never hardcode API keys, passwords, private keys, session tokens, database credentials, signing secrets, development credentials, or personal data in source, committed configuration, or client-side code;
