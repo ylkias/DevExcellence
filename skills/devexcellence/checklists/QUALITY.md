@@ -16,5 +16,8 @@ A qualidade deve ser mantida ao longo de toda a evolução do projeto, não apen
 - [ ] Segurança e autorização são consideradas nas alterações que afetam dados e operações protegidas.
 - [ ] Documentação reflete mudanças de comportamento, configuração ou uso.
 - [ ] Verificações relevantes foram executadas e seus resultados registrados com honestidade.
+- [ ] Em toda tarefa, foram verificados endpoints temporários de teste/debug/dev/mock e sobras de Vibe Coding; os resíduos confirmados foram removidos do runtime.
+- [ ] Não há chaves, tokens, senhas, credenciais de desenvolvimento, bypasses de autenticação ou configurações secretas hardcoded.
+- [ ] Testes automatizados legítimos foram preservados; endpoints de teste não são publicados como rotas da aplicação.
 - [ ] O diff final não contém alterações sem relação com a tarefa, arquivos temporários, artefatos de depuração ou segredos.
 - [ ] Problemas de qualidade fora do escopo foram registrados sem espalhar o problema para código novo.
