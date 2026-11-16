@@ -12,8 +12,15 @@
 - [ ] Injection, XSS, CSRF, SSRF, path traversal, and command injection are assessed.
 - [ ] Rate limits and abuse controls protect sensitive endpoints.
 - [ ] CORS, security headers, TLS, and error handling are reviewed.
-- [ ] Secrets are not present in source, history, logs, or client bundles.
+- [ ] No real API keys, access keys, passwords, private keys, bearer tokens, signing secrets, database credentials, service-account credentials, or development/test credentials are hardcoded in source, committed configuration, logs, or client bundles.
+- [ ] Required secrets come from environment variables or an approved secret manager; startup validates missing configuration without printing secret values.
+- [ ] Real `.env*` and credential files are ignored by Git; `.env.example` contains unmistakable placeholders only.
+- [ ] Public/publishable provider identifiers are distinguished from private credentials and are restricted as intended.
+- [ ] Exposed or previously committed credentials are treated as compromised and rotated/revoked; deleting the latest copy is not considered sufficient.
 - [ ] Logs avoid credentials, tokens, and unnecessary personal data.
 - [ ] Dependencies and deployment configuration are reviewed.
-- [ ] Debug, admin, internal, and metrics endpoints are intentionally protected.
+- [ ] Temporary test/debug/dev/mock/fake/seed endpoints generated during development are removed from application runtime before handoff/production.
+- [ ] Debug, admin, internal, maintenance, and metrics endpoints that have a legitimate product/operations purpose are intentionally protected and documented.
+- [ ] Test helpers, fixtures, mocks, and automated test files remain in the test layer and are not exposed as production routes.
+- [ ] No development-only authentication bypasses, fixed admin/test credentials, master tokens, magic headers, or forced-success handlers remain in production paths.
 - [ ] Testing is restricted to authorized systems and scope.
