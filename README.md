@@ -27,6 +27,59 @@ Você pode pedir, por exemplo:
 
 A DevExcellence orienta a IA a entender o projeto, implementar o que foi pedido, testar o que estiver ao alcance das ferramentas e explicar o que foi feito. Também ajuda a manter o padrão de qualidade nas próximas alterações, respeitando a arquitetura, o visual, os testes, a segurança e as convenções já existentes.
 
+## Quais problemas a DevExcellence ajuda a resolver?
+
+A Skill orienta o agente de IA a identificar, corrigir e prevenir problemas durante a criação e a evolução do software. Entre os principais estão:
+
+### Desenvolvimento e manutenção
+- Erros de funcionamento, bugs e funcionalidades incompletas.
+- Código duplicado, código morto, lógica desnecessariamente complexa e implementações improvisadas.
+- Alterações que quebram funcionalidades existentes ou desrespeitam a arquitetura do projeto.
+- Falta de documentação, tratamento de erros e critérios claros para concluir uma funcionalidade.
+
+### Resíduos comuns do Vibe Coding
+- Endpoints temporários de teste, debug, mock, desenvolvimento ou demonstração esquecidos na aplicação.
+- Chaves de API, tokens, senhas, credenciais e outros segredos gravados diretamente no código.
+- Usuários de teste fixos, senhas mestras, autenticação falsa, bypasses de permissões e respostas de sucesso simuladas.
+- Arquivos de ambiente expostos, configurações inseguras e dados sensíveis em logs.
+
+### Segurança da aplicação
+- Falhas de autenticação, autorização e controle de acesso, incluindo acesso indevido a dados de outros usuários ou empresas.
+- Vulnerabilidades como SQL Injection, XSS, CSRF, SSRF, path traversal e command injection.
+- Uploads sem validação, exposição de informações internas, abuso de APIs e ausência de limites de requisições.
+- Endpoints administrativos, internos e de diagnóstico sem proteção adequada.
+
+### APIs, banco de dados e integrações
+- Rotas sem inventário, documentação, validação ou proteção adequada.
+- Dados recebidos sem validação de tipo, formato, tamanho e limites.
+- Consultas SQL inseguras, problemas de transação, concorrência, paginação e desempenho.
+- Falhas de isolamento entre usuários e empresas em aplicações multi-tenant.
+- Integrações sem timeout, tratamento de falhas ou controle de tentativas.
+
+### Qualidade, testes e confiabilidade
+- Ausência de testes para regras de negócio, integrações e fluxos críticos.
+- Testes frágeis, sem verificações reais, ignorados ou que validam apenas mocks.
+- Falta de testes para erros, permissões negadas, limites e situações inesperadas.
+- Artefatos temporários, arquivos de teste e ferramentas de desenvolvimento incluídos indevidamente na publicação.
+- Problemas de build, validação e consistência entre código, documentação e contratos.
+
+### Experiência do usuário (UX/UI)
+- Telas difíceis de utilizar, fluxos confusos e etapas desnecessárias.
+- Interfaces que não se adaptam a celulares e diferentes tamanhos de tela.
+- Falta de estados de carregamento, vazio, sucesso, erro e validação.
+- Problemas de acessibilidade, navegação por teclado, foco e consistência visual.
+
+### Dependências e contribuições maliciosas
+- Pacotes, plugins, scripts e dependências de origem ou comportamento suspeito.
+- Código com backdoors, malware, coleta indevida de dados, roubo de credenciais ou execução maliciosa.
+- Alterações perigosas em GitHub Actions, CI/CD, scripts de instalação e publicação.
+- Instruções maliciosas escondidas em Issues, Pull Requests, documentação ou arquivos do projeto.
+
+A DevExcellence orienta o agente a revisar esses pontos conforme a tarefa e o risco, corrigir o que estiver confirmado e preservar funcionalidades legítimas. **Código externo ou contribuição suspeita não deve ser incorporado sem revisão.** A profundidade das verificações depende dos recursos e das permissões disponíveis no agente utilizado.
+
+Consulte também os checklists de [Segurança](skills/devexcellence/checklists/SECURITY.md), [APIs](skills/devexcellence/checklists/API.md), [Higiene de desenvolvimento](skills/devexcellence/checklists/DEVELOPMENT-ARTIFACTS.md), [Confiança zero](skills/devexcellence/checklists/TRUST-BOUNDARIES.md) e [Cadeia de suprimentos](skills/devexcellence/checklists/SUPPLY-CHAIN.md).
+
+
 ## Como instalar
 
 Você pode usar a DevExcellence em diferentes agentes de programação com IA, desde que eles aceitem o padrão Agent Skills. O Skills CLI instala a mesma skill no local reconhecido por cada ferramenta.
