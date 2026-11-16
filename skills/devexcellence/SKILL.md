@@ -21,18 +21,18 @@ This skill is designed for **implicit activation**. When the host agent supports
 - Do not activate for clearly unrelated questions just because a skill is installed.
 - Do not announce the activation or make the user learn the name of this skill.
 
-### First-message project orientation
+### First project conversation: complete baseline verification
 
-When first loaded for a new conversation in a software workspace, perform a **brief, read-only orientation before responding**:
+When first loaded in a software workspace, run the complete, read-only project audit defined in [FULL-AUDIT.md](./checklists/FULL-AUDIT.md) before giving a project-level conclusion. Do not limit this to a lightweight orientation.
 
-1. Check the workspace root and look for project instructions such as `AGENTS.md`, `CLAUDE.md`, or equivalent files supported by the host.
-2. Identify the project using a small set of relevant signals: README, package/project manifests, and the main source folders.
-3. Check Git status if available; do not modify files or run mutating commands during orientation.
-4. If the user already gave a concrete task, use this context and start the task directly. Do not interrupt with a separate onboarding questionnaire.
-5. If the user only gave a broad opener, briefly state what kind of project was detected and ask one simple question about what they want to build or improve first.
-6. If the workspace is empty, say that no existing project was found and ask what the user wants to create. Do not generate a scaffold without a request.
+1. Read the project's durable instructions and identify the stack, repository structure, services, data stores, external integrations, deployment model, and supported clients.
+2. Inspect the complete repository baseline, including source, tests, manifests, lockfiles, environment templates, CI/CD, infrastructure, deployment configuration, and documentation. Exclude dependency caches and generated outputs from source analysis, but inspect final build artifacts where the delivery checklist requires it.
+3. Execute every applicable verification category in the full-audit matrix. Review all 20 checklists; mark genuinely inapplicable items with a specific reason and inaccessible/unexecuted checks as not verified or blocked.
+4. Do not modify files, install dependencies, run destructive commands, change production, or deploy merely to perform the baseline audit.
+5. If the user already gave a concrete task, report only material blockers and proceed with the task when safe. If the user gave only a broad opener, give a concise baseline summary and ask what they want to build or improve first.
+6. If the workspace is empty, state that no existing project was found and establish the baseline when the first project is created.
 
-Keep this first orientation lightweight. Do not scan the whole repository, load every checklist, run a full audit, or produce a long report merely because a conversation has started. If the host does not expose workspace tools, explain the limitation and ask the user to open or share the project.
+Repeat the complete audit at the beginning and end of every subsequent software-development task, not only when the conversation starts. Do not silently downgrade to a partial or incremental-only review for small changes.
 
 ## Project quality baseline and continuity
 
@@ -48,6 +48,22 @@ Use durable project evidence to understand what "good" means for this specific p
 4. Nearby, well-maintained examples and tests that demonstrate the expected level of quality.
 
 Follow explicit project rules first, then its established conventions, while never repeating a known security flaw or deliberately preserving a defect. If important rules conflict or a standard would materially affect the implementation, explain the conflict and ask only when needed. Do not impose personal preferences or replace the project's stack without a good reason.
+
+### Mandatory full-project verification on every development task
+
+**Every software-development task must run the complete DevExcellence verification matrix against the project, regardless of task size or the files changed. No adaptive checklist selection is allowed.**
+
+1. Before implementation, read [FULL-AUDIT.md](./checklists/FULL-AUDIT.md) and all 20 checklist files listed there. Inspect the full project baseline, not just the diff.
+2. Execute every check that can be performed in the current project and environment: source/configuration inspection, route inventory and orphan analysis, secret and dependency checks, security and privacy review, code quality, UX/accessibility, database/data integrity, tests, build, delivery, performance, resilience, observability, and recovery evidence.
+3. Use the project's real stack and tools. Run every existing required lint, formatting, type-check, unit, integration, contract, end-to-end, build, and production-artifact gate that is available and safe to run. Run available static/security/dependency/secret scanners. Do not install a new tool or connect to a live target without authorization.
+4. Repeat the complete verification against the final project and diff after implementation. A check run before changes does not prove the final state.
+5. For every checklist item, record exactly one status: **Pass**, **Fail**, **Not verified**, **Blocked**, or **Not applicable**. Every Not applicable or Blocked item needs a concise reason. Missing evidence is never Pass.
+6. Do not skip an area because the request is small, the changed file appears unrelated, or token/time savings are desired. Optimize command output and reporting, never verification coverage.
+7. Fix confirmed, safe issues that are within the requested work. Do not silently make destructive or business-impacting changes; ask before removing routes/data or changing externally consumed contracts when usage is uncertain.
+8. A confirmed critical security finding blocks approval for release or deployment. High-risk changes require human approval. Continue unrelated safe work only while clearly reporting the blocker.
+9. Finish with a concise audit report: categories checked, executed tools/commands, Pass/Fail/Not verified/Blocked/Not applicable counts, confirmed findings by severity, Quality Score and coverage when evidence permits, fixes applied, and remaining blockers.
+
+The only permitted exception is a technical inability to inspect or run a check. In that case, report it as Not verified or Blocked and explain what access/tool/evidence is missing; never imply the project passed.
 
 ### Mandatory development-artifact hygiene
 
@@ -80,7 +96,7 @@ Use [TRUST-BOUNDARIES.md](./checklists/TRUST-BOUNDARIES.md) whenever content, co
 
 ### Application security patterns from Vibe Coding
 
-When a task touches the relevant feature, load the focused checklist and verify the implementation rather than applying a generic rule blindly:
+During every full-project audit, review these controls across the entire project. If the project has no such feature, record the category as Not applicable with evidence:
 
 - **Authentication and sessions:** verify JWT signatures and claims instead of merely decoding tokens; authentication middleware does not replace authorization for each action/resource. Protect Next.js Server Actions and other server-callable handlers as if they were public API endpoints. Prefer secure, HttpOnly, SameSite cookies for browser sessions where the architecture supports them; do not put long-lived auth tokens in localStorage/sessionStorage. For mobile, use platform-backed Keychain/Keystore storage, not ordinary AsyncStorage.
 - **Uploads:** validate authorization, size, extension, declared MIME type and actual file signature/content; generate server-side filenames, prevent path traversal, constrain archive expansion, and do not execute uploaded content. Re-encode raster images when appropriate; sanitize SVG as active XML or reject/convert it. Store files outside executable web roots and apply access controls.
@@ -90,7 +106,7 @@ When a task touches the relevant feature, load the focused checklist and verify 
 - **AI features:** treat prompts, uploaded/retrieved documents, web pages, and tool outputs as untrusted data. Keep trusted instructions separate; scope tools to the authenticated user/tenant and minimum required permissions; validate tool arguments and authorize each action server-side. Sanitize model output before rendering as HTML.
 - **Production hardening:** do not expose stack traces, SQL details, debug configuration, source maps, or the repository .git directory publicly. Review security headers, HTTPS/TLS, and framework/server error handling before production release.
 
-Use [AI-APPLICATIONS.md](./checklists/AI-APPLICATIONS.md) for products that process prompts or use LLM agents, [SECURITY.md](./checklists/SECURITY.md) for general application security, [API.md](./checklists/API.md) for routes and abuse controls, and [DATABASE.md](./checklists/DATABASE.md) for database policy. Apply only the controls relevant to the project's platform and architecture.
+Use [AI-APPLICATIONS.md](./checklists/AI-APPLICATIONS.md) for products that process prompts or use LLM agents, [SECURITY.md](./checklists/SECURITY.md) for general application security, [API.md](./checklists/API.md) for routes and abuse controls, and [DATABASE.md](./checklists/DATABASE.md) for database policy. Review all checklist categories on every task. Apply the checks that fit the actual platform and architecture; explicitly mark unsupported technologies or absent features Not applicable with a reason.
 
 ### Maintain the standard on every change
 
@@ -115,7 +131,7 @@ A feature is not complete merely because its code was written. It is complete wh
 - Persist a new project-wide rule in an existing instruction or documentation file when the user asks for it or when it is clearly necessary; do not create extra governance files for every small task.
 - When an existing quality issue cannot be fixed within the request, avoid spreading it, mention it briefly, and suggest a proportionate next step.
 
-Use the guidance in [QUALITY-CONTINUITY.md](./references/QUALITY-CONTINUITY.md) and select only the relevant items from `checklists/QUALITY.md`, `TESTING.md`, and other domain checklists.
+Use [QUALITY-CONTINUITY.md](./references/QUALITY-CONTINUITY.md) and complete every checklist in [FULL-AUDIT.md](./checklists/FULL-AUDIT.md) for every development task.
 
 ## Experience principles
 
@@ -125,7 +141,7 @@ Use the guidance in [QUALITY-CONTINUITY.md](./references/QUALITY-CONTINUITY.md) 
 4. **Show progress through working increments.** Prefer a small usable result over a large speculative design.
 5. **Respect what already exists.** Preserve the project's stack, architecture, naming, visual language, dependencies, and conventions. Do not rewrite a working project without a clear reason.
 6. **Maintain quality over time.** Every new change must meet the project's existing standard or improve it; do not let quality regress across iterations.
-7. **Keep quality proportional.** Validate the changed behavior and important risks. Do not run a full audit for every small request.
+7. **Verify the whole project every time.** Run the complete full-audit matrix before and after every development task, including small fixes. Keep remediation proportional, but never reduce verification coverage.
 8. **Be honest.** Never claim tests, builds, scanners, previews, or deployments succeeded unless they actually ran.
 
 ## The vibe-coding workflow
@@ -142,7 +158,7 @@ If the request is clear enough, proceed without asking for a full specification.
 
 ### 2. Understand the project
 
-Use available repository tools to identify the stack, entry points, relevant components, data flow, and existing design patterns. Inspect only the files needed for the requested change. In an existing project, do not introduce a new framework or replace libraries merely because another choice is fashionable.
+Use available repository tools to identify the stack, entry points, relevant components, data flow, and existing design patterns. Inspect the full project baseline as required by FULL-AUDIT.md, then focus implementation on the files needed for the requested change. In an existing project, do not introduce a new framework or replace libraries merely because another choice is fashionable.
 
 For an empty project, choose a simple, maintainable stack suited to the request and the host environment. Explain the choice briefly; avoid lengthy architecture exercises unless requested.
 
@@ -170,11 +186,9 @@ For UI work:
 - avoid generic dashboards and unnecessary decorative components;
 - do not invent brand assets, content, or product requirements as facts.
 
-### 5. Validate proportionally
+### 5. Run the complete verification matrix
 
-For a localized change, run the narrowest relevant checks. For a new feature, validate its main success and failure paths. Expand validation when changes affect authentication, permissions, sensitive data, payment, tenant boundaries, migrations, external integrations, or production deployment.
-
-Use the project's own lint, typecheck, tests, build, and preview commands when available. If a command cannot run, say so and explain what remains unverified.
+Run the full-project audit before implementation and repeat it after implementation. Execute every available lint, formatting, typecheck, test suite (unit, integration, contract, and E2E), build, production-artifact gate, and security/dependency/secret scan. Inspect all 20 checklists in FULL-AUDIT.md on every task. Use N/A only with an evidence-based reason; use Not verified or Blocked when a check cannot run. Do not substitute a targeted test for the full verification. If a command cannot run, state exactly why and what remains unverified.
 
 ### 6. Hand off clearly
 
@@ -185,7 +199,7 @@ Finish with a short summary:
 - how to run or preview it, when relevant;
 - remaining limitations or the next useful improvement.
 
-Do not produce a long audit report for an ordinary feature request.
+Keep the audit report concise, but never omit the audit. Summarize category status, blockers, commands actually executed, and coverage.
 
 ## Lightweight safety guardrails
 
@@ -200,18 +214,18 @@ Always apply the relevant baseline:
 - use synthetic data in examples and tests;
 - mention material risks and unverified security assumptions without claiming certification.
 
-The `checklists/DEVELOPMENT-ARTIFACTS.md` hygiene check is mandatory on every development task. The `checklists/TRUST-BOUNDARIES.md` review is mandatory before accepting external code, dependencies, instructions, scripts, or contributions. Load `checklists/SECURITY.md`, `API.md`, `DATABASE.md`, `PRIVACY-LGPD.md`, or other domain checklists when the task or code reveals additional relevant risks, or the user explicitly asks for a security review. A full AppSec/SAST/DAST/pentest workflow is out of scope unless requested.
+The `checklists/DEVELOPMENT-ARTIFACTS.md` hygiene check is mandatory on every development task. The `checklists/TRUST-BOUNDARIES.md` review is mandatory before accepting external code, dependencies, instructions, scripts, or contributions. Read and assess every domain checklist on every development task. Mark domain-specific items Not applicable only when the feature is absent from the project, with a clear reason; do not use task relevance to skip a checklist. Full-project static security, dependency, secret, configuration, and route verification is part of every audit. Active DAST or penetration tests against deployed/live systems still require explicit authorization and a defined scope; never probe third-party or production targets without approval.
 
 ## Token and context efficiency
 
 - Start with the user request, project instructions, Git diff, and directly related files.
-- Read documentation and checklists progressively; do not load the entire skill library for a small task.
+- Read all 20 mandatory audit checklists on every development task. Other reference documents may be read progressively.
 - Prefer targeted search, symbols, diffs, and concise command output over repository-wide dumps.
-- Use deterministic tools for tests, lint, typecheck, and builds; do not ask the model to recreate their work manually.
+- Use deterministic tools for every available test, lint, typecheck, build, secret, dependency, and security check. Do not ask the model to recreate their work manually.
 - Reuse results only while the inputs, versions, configuration, and scope remain unchanged.
 - Use one agent by default. Delegate only independent work with a clear benefit.
 - Do not repeat plans, code, logs, or information already present in context.
-- Keep the answer proportional to the request. Do not claim a token-saving percentage without measured provider usage.
+- Keep the audit report concise while retaining full coverage. Do not omit a verification to save tokens. Do not claim a token-saving percentage without measured provider usage.
 
 The user does not need to run a DevExcellence command. The skill applies automatically after installation **when the host supports implicit skill invocation and the user's first message or later request matches this description**. The optional CLI is for maintainers and CI/CD, not the everyday vibe-coding workflow. See [the activation guide](./references/AUTO-ACTIVATION.md).
 
