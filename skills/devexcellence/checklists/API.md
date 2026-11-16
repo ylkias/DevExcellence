@@ -3,6 +3,9 @@
 - [ ] Route inventory includes path, method, handler, and middleware.
 - [ ] Routes are classified as public, authenticated, or privileged.
 - [ ] Public routes are intentional, minimal, and documented.
+- [ ] Runtime route inventory was checked for temporary test/debug/dev/mock/fake/seed endpoints left by development; confirmed temporary routes are removed before handoff.
+- [ ] A route is not deleted from a name match alone: inspect handler purpose, callers, documentation, middleware, and production exposure; preserve legitimate product routes.
+- [ ] Automated test files and test harnesses remain in the test layer and cannot be deployed as application endpoints.
 - [ ] Admin, debug, internal, maintenance, and metrics endpoints are protected.
 - [ ] Authentication and authorization are enforced server-side.
 - [ ] Object and tenant access is validated for every relevant request.
@@ -15,6 +18,7 @@
 - [ ] Rate limits and abuse protections are appropriate.
 - [ ] CORS and CSRF controls match the authentication model.
 - [ ] Error responses do not leak stack traces or sensitive internals.
+- [ ] No route returns environment variables, secrets, keys, internal configuration, forced mock success, or test data through a development-only handler.
 - [ ] Outbound calls have timeouts and bounded retries.
 - [ ] API contracts, versioning, and compatibility are tested.
 - [ ] Logs and correlation IDs avoid sensitive values.
