@@ -1,36 +1,25 @@
-# Padrão contínuo de qualidade
+# Padrão contínuo de qualidade com auditoria integral
 
-A DevExcellence não deve apenas ajudar a criar a primeira versão de um projeto. Ela deve ajudar a manter a qualidade enquanto o projeto cresce.
+A DevExcellence deve manter a qualidade do projeto inteiro durante sua evolução. Toda tarefa de desenvolvimento começa e termina com auditoria integral, não apenas com testes dos arquivos alterados.
 
-## O que significa manter a qualidade?
+## Regra obrigatória
 
-Cada nova funcionalidade, correção ou melhoria deve respeitar os padrões que o projeto já utiliza. Isso inclui:
+- Executar a auditoria integral descrita em `skills/devexcellence/checklists/FULL-AUDIT.md` no início e no fim de toda tarefa de desenvolvimento.
+- Ler e avaliar os 20 checklists, sem seleção adaptativa.
+- Revisar o projeto completo: código, configurações, rotas, banco, dependências, CI/CD, testes, infraestrutura, documentação e artefatos de entrega.
+- Marcar cada item como Pass, Fail, Not verified, Blocked ou Not applicable, com evidência ou justificativa.
+- Nunca considerar ausência de ferramenta, acesso ou evidência como aprovação.
 
-- organização da arquitetura e do código;
-- nomenclatura, formatação e tratamento de erros;
-- componentes visuais e experiência do usuário;
-- acessibilidade e responsividade;
-- testes e prevenção de regressões;
-- segurança, permissões e proteção dos dados;
-- documentação, integrações e contratos existentes.
+## Domínios verificados em todas as tarefas
 
-A skill deve entender esse padrão a partir das instruções, configurações, testes e exemplos bem mantidos do próprio projeto. Ela não deve impor uma arquitetura ou estilo diferente sem motivo.
+Arquitetura e código; APIs, endpoints e rotas órfãs; autenticação e autorização; segredos e resíduos de Vibe Coding; banco, integridade e isolamento multi-tenant; uploads; pagamentos e webhooks; privacidade e LGPD; dependências e cadeia de suprimentos; código externo e contribuições; aplicações com IA; testes e regressões; UX/UI e acessibilidade; internacionalização; performance; resiliência; observabilidade; backups e recuperação; entrega, CI/CD e hardening de produção.
 
-## O padrão continua valendo nas próximas conversas
+## Remediação e bloqueios
 
-Quando a pessoa voltar ao projeto em outro chat, a ferramenta deve consultar novamente as instruções e configurações relevantes que estão salvas no repositório. Assim, a continuidade não depende de a IA lembrar de conversas anteriores.
+Corrigir achados confirmados e seguros. Não remover rotas, dados ou contratos externos sem comprovar que não são utilizados; pedir aprovação para mudanças destrutivas ou de impacto. Achados críticos bloqueiam aprovação para release/deploy. Achados altos exigem correção ou aceitação formal do risco.
 
-## Cada mudança precisa preservar o que já funciona
+## Evidência e relatório
 
-A implementação deve ser validada de acordo com o risco:
+Uma verificação só passa quando foi executada e existe evidência. Se uma ferramenta, permissão ou ambiente estiver ausente, marcar Not verified ou Blocked. O relatório deve mostrar cobertura, achados por severidade, comandos executados, Quality Score quando sustentado por evidências e pendências.
 
-- mudanças pequenas recebem verificações direcionadas;
-- novas funcionalidades recebem testes dos principais fluxos;
-- mudanças em autenticação, permissões e dados recebem verificações de acesso e segurança;
-- mudanças em banco, integrações e publicação recebem verificações adicionais conforme necessário.
-
-Se uma verificação não puder ser executada, isso deve ser informado. A skill não pode afirmar que tudo está aprovado sem evidência.
-
-## Sem burocracia
-
-Manter qualidade não significa fazer auditoria completa a cada pedido. Significa escolher as verificações certas, preservar o que funciona, corrigir problemas reais e evitar que novas alterações reduzam a qualidade do projeto.
+**Toda tarefa recebe a mesma cobertura de verificação, inclusive correções pequenas.** O tamanho da implementação pode ser reduzido; a cobertura da auditoria não.
