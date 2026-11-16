@@ -39,7 +39,7 @@ A DevExcellence orienta o agente de IA a identificar, corrigir e prevenir proble
 - **UX/UI:** interfaces confusas, problemas de responsividade, acessibilidade e fluxos incompletos.
 - **Código externo:** dependências suspeitas, backdoors, malware e alterações maliciosas em código ou CI/CD.
 
-A Skill verifica os pontos relevantes para cada tarefa, preserva funcionalidades legítimas e informa o que não pôde validar. A profundidade da análise depende dos recursos e permissões do agente utilizado.
+A Skill executa uma auditoria completa do projeto em cada tarefa de desenvolvimento, revisando todos os domínios de qualidade e segurança. Itens inexistentes na arquitetura são justificados como não aplicáveis; verificações sem ferramenta ou acesso são informadas como pendentes.
 
 Consulte os checklists de [Segurança](skills/devexcellence/checklists/SECURITY.md), [APIs](skills/devexcellence/checklists/API.md), [Higiene de desenvolvimento](skills/devexcellence/checklists/DEVELOPMENT-ARTIFACTS.md), [Confiança zero](skills/devexcellence/checklists/TRUST-BOUNDARIES.md) e [Cadeia de suprimentos](skills/devexcellence/checklists/SUPPLY-CHAIN.md).
 
