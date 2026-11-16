@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## Confiança zero para contribuições e conteúdo público
+
+- Define toda contribuição, dependência, script, workflow, prompt e conteúdo externo como não confiável até revisão.
+- Exige inspeção de diffs, execução segura em ambiente isolado e bloqueio de código malicioso, backdoors, exfiltração e comportamento inexplicado.
+- Reforça revisão humana para mudanças de alto risco e impede que instruções em PRs/issues/conteúdos externos sobrescrevam regras do projeto.
+- Atualiza as diretrizes de contribuição e a política de segurança para o contexto de repositório público.
+
 ## Higiene obrigatória contra resíduos de Vibe Coding
 
 - Torna obrigatória, em toda tarefa de desenvolvimento, a busca por endpoints temporários de teste/debug/dev/mock e resíduos deixados durante prototipação.
