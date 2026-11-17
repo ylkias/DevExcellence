@@ -1,96 +1,93 @@
 # DevExcellence
 
-**Desenvolva software conversando com sua IA.**
+**Desenvolva, corrija e evolua aplicações conversando com sua IA.**
 
-A DevExcellence é uma skill que orienta agentes de programação com IA a entender, criar, corrigir, testar e melhorar projetos de software usando linguagem natural.
+A DevExcellence é uma skill que orienta agentes de programação com IA durante o desenvolvimento de software. Você descreve o que precisa em linguagem natural; o agente analisa o projeto, realiza as alterações possíveis e verifica o resultado conforme as instruções da skill.
 
-Você descreve o que precisa. O agente utiliza as instruções da skill para trabalhar respeitando a arquitetura, os padrões, a experiência do usuário e a segurança do projeto.
+A DevExcellence complementa o agente utilizado. Ela não é um modelo de IA nem executa tarefas de forma independente ou em segundo plano.
 
-> A DevExcellence complementa o agente de IA; não é um modelo de IA, não funciona em segundo plano e não substitui as ferramentas do agente.
+## O que a DevExcellence ajuda a fazer
 
-## O que ela ajuda a resolver
+A Skill orienta o agente a identificar, corrigir, prevenir e validar problemas como:
 
-- **Desenvolvimento:** bugs, código duplicado, funcionalidades incompletas e regressões.
-- **Resíduos de Vibe Coding:** rotas temporárias, credenciais de teste, chaves hardcoded e atalhos inseguros.
-- **Segurança:** falhas de autenticação, autorização, exposição de dados e vulnerabilidades comuns.
-- **APIs e dados:** endpoints desprotegidos, rotas órfãs, validação insuficiente e falhas de isolamento.
-- **Qualidade:** testes ausentes ou frágeis, erros não tratados e falhas de build.
-- **UX/UI:** interfaces confusas, problemas de responsividade e acessibilidade.
-- **Código externo:** dependências suspeitas, backdoors, malware e alterações maliciosas em código ou CI/CD.
+- **Bugs e erros:** localizar causas, corrigir falhas e evitar regressões.
+- **Código e arquitetura:** refatorar, organizar módulos, remover duplicações e preservar padrões existentes.
+- **Autenticação:** corrigir login, sessões, JWT, recuperação de senha e MFA.
+- **Autorização e permissões:** corrigir falhas de acesso, RBAC, controle por usuário, perfil e recurso.
+- **RLS (Row-Level Security):** revisar e corrigir políticas de leitura e escrita no PostgreSQL/Supabase, evitando acesso indevido entre usuários e empresas.
+- **Multi-tenant:** corrigir isolamento de dados, contexto do tenant e acesso entre organizações.
+- **APIs e endpoints:** corrigir rotas, validações, middlewares, exposição indevida e contratos de API.
+- **Rotas órfãs e obsoletas:** identificar endpoints sem uso, duplicados ou depreciados e avaliar sua remoção com evidências.
+- **Resíduos de Vibe Coding:** localizar e remover rotas temporárias, mocks expostos, credenciais de teste e atalhos de desenvolvimento confirmados.
+- **Segredos e hardcode:** localizar chaves, tokens, senhas e credenciais no código e no histórico disponível; orientar rotação quando houver exposição.
+- **Segurança de aplicações:** identificar riscos como SQL Injection, XSS, CSRF, SSRF, IDOR, mass assignment e validação insuficiente.
+- **Uploads e arquivos:** corrigir validação de arquivos, permissões, tamanho, tipo, conteúdo e armazenamento.
+- **Banco de dados:** revisar consultas, migrations, integridade, transações, índices e consistência dos dados.
+- **Pagamentos e webhooks:** validar preços no servidor, assinaturas, eventos e estados de pagamento.
+- **Aplicações com IA:** reduzir riscos de prompt injection, exposição de dados e uso indevido de ferramentas e agentes.
+- **Dependências e cadeia de suprimentos:** identificar pacotes, scripts, bibliotecas e alterações potencialmente maliciosas.
+- **Código externo:** revisar contribuições, pull requests, automações e workflows antes de incorporá-los.
+- **Testes e qualidade:** criar ou corrigir testes unitários, integração, contrato e E2E; executar lint, typecheck e build quando disponíveis.
+- **Performance e escalabilidade:** identificar consultas lentas, gargalos, consumo excessivo e ausência de limites.
+- **UX/UI e acessibilidade:** melhorar fluxos, formulários, mensagens, responsividade, navegação por teclado e acessibilidade.
+- **Privacidade e LGPD:** identificar exposição excessiva, coleta desnecessária, retenção inadequada e falhas no tratamento de dados pessoais.
+- **Logs e observabilidade:** melhorar registros, métricas e alertas sem expor segredos ou dados sensíveis.
+- **Resiliência e recuperação:** revisar timeouts, retries, tratamento de falhas, backups e procedimentos de restauração.
+- **CI/CD e produção:** revisar pipelines, permissões, configurações, artefatos, publicação e mecanismos de rollback.
+- **Documentação:** atualizar instruções, exemplos, contratos e documentação técnica após mudanças.
 
-## Auditoria integral obrigatória
+## Verificação obrigatória em toda tarefa
 
-Em toda tarefa de desenvolvimento, a DevExcellence orienta o agente a verificar o projeto inteiro **antes e depois das alterações**. Não é uma auditoria seletiva por módulo.
+A DevExcellence exige que o agente faça uma **auditoria integral do projeto antes e depois de cada tarefa de desenvolvimento**, não apenas nos arquivos alterados. A matriz reúne 20 checklists que cobrem segurança, APIs, banco de dados, qualidade, testes, UX/UI, privacidade, infraestrutura, entrega e demais áreas do projeto.
 
-A matriz possui **20 checklists**:
+Cada verificação deve ser registrada como **Pass**, **Fail**, **Not verified**, **Blocked** ou **Not applicable**. O agente deve explicar limitações e itens não aplicáveis. O que não foi verificado não pode ser apresentado como aprovado.
 
-1. Backup e recuperação
-2. Banco de dados
-3. Entrega e CI/CD
-4. Artefatos de desenvolvimento
-5. Formatação e validação
-6. UX do frontend
-7. Integridade dos dados
-8. Internacionalização
-9. Observabilidade
-10. Performance
-11. Privacidade e LGPD
-12. Quality Score
-13. Qualidade e arquitetura
-14. Resiliência
-15. Segurança
-16. Cadeia de suprimentos
-17. Testes
-18. Limites de confiança e contribuições externas
-19. APIs e rotas
-20. Aplicações com IA
-
-Cada verificação recebe um estado: **Pass**, **Fail**, **Not verified**, **Blocked** ou **Not applicable**, com justificativa quando não for possível verificar ou quando não se aplicar. Ausência de evidência nunca significa aprovação. Consulte o protocolo em [FULL-AUDIT.md](skills/devexcellence/checklists/FULL-AUDIT.md).
+Consulte o [protocolo de auditoria integral](skills/devexcellence/checklists/FULL-AUDIT.md).
 
 ## Instalação
 
-Requer Node.js e um agente de programação compatível com o padrão Agent Skills. O repositório precisa estar acessível pela sua conta GitHub.
+É necessário ter Node.js, acesso ao repositório e um agente de programação compatível com o padrão Agent Skills.
 
-**No projeto atual** — execute na pasta do projeto:
+**Instalação no projeto atual** — execute na pasta do projeto:
 
 ```bash
 npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence
 ```
 
-O Skills CLI permite selecionar os agentes compatíveis. Sem a opção `--global`, a instalação é feita no projeto atual.
-
-**Global** — para disponibilizar a skill nos projetos do usuário, o CLI exige a opção `--global`:
+Sem `--global`, o Skills CLI instala no projeto atual. Para instalação global, disponível nos projetos do usuário, o CLI exige a opção `--global`:
 
 ```bash
 npx skills add https://github.com/ylkias/DevExcellence --skill devexcellence --global
 ```
 
-**Limite atual:** o comando padrão não oferece, por si só, uma pergunta interativa para escolher entre Project e Global. A escolha de escopo é feita pela opção `--global`. Um instalador próprio com essa pergunta ainda precisa ser implementado.
+O comando padrão permite selecionar agentes compatíveis. A escolha interativa entre instalação Project e Global em um único comando depende de um instalador próprio; essa experiência ainda não está implementada.
 
-A lista de agentes e os diretórios reconhecidos podem mudar. Consulte a [documentação de agentes do Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+Consulte a [lista atualizada de agentes suportados](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
 ## Como usar
 
 1. Instale a skill no agente compatível.
-2. Abra o projeto em uma nova sessão do agente.
+2. Abra o projeto em uma nova sessão.
 3. Peça o que deseja fazer em linguagem natural.
 
-Exemplo: “Analise este projeto, identifique os principais problemas e me ajude a corrigi-los”.
+Exemplo: “Analise meu projeto, identifique os problemas e corrija o que for possível com segurança”.
 
 A ativação automática depende dos recursos e das regras do agente. Alguns ambientes podem exigir invocação explícita.
 
-## Limites
+## Limites e segurança
 
-- A skill orienta o agente; não executa verificações de forma independente.
-- Testes, scanners, comandos e alterações só podem ser executados quando o agente tiver ferramentas, acesso e permissões.
+- A Skill fornece instruções; a execução depende das ferramentas, permissões e acessos do agente.
+- Não promete risco zero nem substitui revisão humana de mudanças críticas.
+- Não executa testes, scanners, alterações ou deploy sem os recursos e as permissões necessários.
+- Não deve remover rotas, dados ou contratos externos quando o uso não estiver comprovadamente obsoleto.
+- Achados críticos devem ser tratados antes de recomendar publicação ou implantação.
 - Verificações não executadas devem ser informadas como pendentes, nunca como aprovadas.
-- Achados críticos devem bloquear a recomendação de publicação ou implantação até serem tratados.
-- Nenhum agente ou scanner garante risco zero.
 
 ## Documentação
 
 - [Instruções principais da Skill](skills/devexcellence/SKILL.md)
-- [Matriz de auditoria integral](skills/devexcellence/checklists/FULL-AUDIT.md)
+- [Auditoria integral](skills/devexcellence/checklists/FULL-AUDIT.md)
+- [Checklists de segurança](skills/devexcellence/checklists/)
 - [Padrão de qualidade](docs/QUALITY-STANDARD.md)
 - [Instalação](docs/INSTALLATION.md)
 - [Ativação automática](docs/AUTO-ACTIVATION.md)
@@ -100,4 +97,4 @@ A ativação automática depende dos recursos e das regras do agente. Alguns amb
 
 ## Licença
 
-O projeto utiliza a **PolyForm Noncommercial License 1.0.0**. O uso, a modificação e a distribuição são permitidos nos termos da licença para finalidades não comerciais. O uso comercial não está autorizado por essa licença. Leia [LICENSE](LICENSE).
+O projeto utiliza a **PolyForm Noncommercial License 1.0.0**. Uso, modificação e distribuição são permitidos nos termos da licença para finalidades não comerciais. O uso comercial não está autorizado por essa licença. Leia [LICENSE](LICENSE).
