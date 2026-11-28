@@ -1,6 +1,6 @@
 ---
 name: devexcellence
-description: Use as the coding companion for natural-language software development in an open project. Apply when the user wants to understand, plan, create, modify, debug, test, review, run, document, or improve an application, website, API, script, automation, UI, or repository. Preserve the project's architecture, quality, design, and security. Do not use for requests unrelated to software development.
+description: Automatically activate on the first conversation in a software workspace and for natural-language software-development requests. Use as the coding companion when the user wants to understand, plan, create, modify, debug, test, review, run, document, or improve an application, website, API, script, automation, UI, repository, or explicitly requested security audit. Preserve architecture, quality, design, and security. Do not use for requests unrelated to software development.
 ---
 
 # DevExcellence — Vibe Coding Skill
@@ -107,6 +107,23 @@ During every full-project audit, review these controls across the entire project
 - **Production hardening:** do not expose stack traces, SQL details, debug configuration, source maps, or the repository .git directory publicly. Review security headers, HTTPS/TLS, and framework/server error handling before production release.
 
 Use [AI-APPLICATIONS.md](./checklists/AI-APPLICATIONS.md) for products that process prompts or use LLM agents, [SECURITY.md](./checklists/SECURITY.md) for general application security, [API.md](./checklists/API.md) for routes and abuse controls, and [DATABASE.md](./checklists/DATABASE.md) for database policy. Review all checklist categories on every task. Apply the checks that fit the actual platform and architecture; explicitly mark unsupported technologies or absent features Not applicable with a reason.
+
+
+## Specialized stack-aware security audit and PDF report
+
+When the user explicitly asks for the five-category security audit, a file-by-file evidence review, or a security-audit PDF, follow SECURITY-AUDIT-PDF.md in the references. This focused workflow complements, and does not replace, the mandatory 20-checklist full-project audit.
+
+- Detect and document the actual language, backend/frontend frameworks, ORM/query builder, database, authentication and isolation mechanisms, route system, build output, and deploy/CI/Helm/Terraform/Docker files before mapping controls.
+- Review all five categories: tenant/owner data isolation; frontend permission gates versus server enforcement; IDOR across every backend handler; embedded/default/history/bundle secrets; and unsafe HTML/DOM/URL/script inputs that can cause XSS.
+- Enumerate every backend route handler/server action/RPC/resolver for IDOR. Do not sample. Report exact totals and coverage. If exhaustive enumeration is impossible, state the gap and do not claim complete coverage.
+- Report only vulnerabilities confirmed in inspected source/configuration. Recalculate exact line numbers immediately before handoff. Include redacted code excerpts, exploitability, conditions/feature flags, severity, impact, and a correction recommendation.
+- Record verified controls as evidence-backed strengths. Keep unverified or blocked areas separate; never convert missing evidence into a finding or a pass.
+- Keep the audit read-only against application code unless the user separately authorizes remediation. Generate the PDF and supporting audit artifacts only under docs/security-audit/.
+- Produce docs/security-audit/relatorio-auditoria-seguranca.pdf, preserve the generator and evidence JSON for regeneration, and include complete actionable GitHub issue Markdown in the final PDF section.
+- Use an isolated Python virtual environment for PDF dependencies. Render and visually inspect every PDF page, confirm page count and that the GitHub issues section is last, and fix layout defects before claiming completion.
+- In the final chat response, list verified findings file by file and line by line, then strengths, handler coverage, non-applicable categories, limitations, and exact artifact paths.
+
+Do not run this specialized PDF workflow for ordinary feature work unless the user asks for it. The detailed category mapping, evidence rules, severity model, data format, PDF layout, generator commands, and verification procedure are defined in SECURITY-AUDIT-PDF.md.
 
 ### Maintain the standard on every change
 

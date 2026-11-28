@@ -1,0 +1,21 @@
+{
+  "project_name": "Nome do projeto",
+  "audit_date": "AAAA-MM-DD",
+  "scope": "Descrição objetiva do escopo realmente examinado.",
+  "scope_details": ["Backend", "Frontend", "Banco de dados", "Deploy/CI"],
+  "stack": "Linguagens, frameworks, ORM/query builder, autenticação, frontend e arquivos de deploy detectados com evidências.",
+  "methodology": "Explique como as cinco categorias foram mapeadas para a stack detectada e quais mecanismos reais foram inspecionados.",
+  "coverage": {
+    "handlers enumerados": "N/N",
+    "handlers revisados": "N/N",
+    "gates de frontend cruzados": "N/N ou Não aplicável",
+    "arquivos de configuração": "N",
+    "histórico Git": "Verificado/Não verificado e motivo",
+    "bundle frontend": "Verificado/Não aplicável/Não verificado e motivo"
+  },
+  "strengths": [],
+  "weaknesses": [],
+  "findings": [],
+  "recommendations": [],
+  "issues": []
+}

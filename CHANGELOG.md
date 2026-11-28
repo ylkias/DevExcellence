@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## Auditoria de segurança stack-aware com relatório PDF
+
+- Adiciona um fluxo especializado sob demanda para as cinco categorias: isolamento de dados/tenant, permissões ocultadas apenas no frontend, IDOR em todos os handlers, segredos embutidos/defaults/histórico/bundle e XSS por sinks HTML/DOM/URL/script.
+- Exige detecção da stack real antes de mapear controles e cobertura explícita de todos os handlers; achados precisam de evidência verificável, caminho, linha exata, trecho redigido e condições de explorabilidade.
+- Registra pontos fortes com evidência e separa itens não verificados/bloqueados de vulnerabilidades confirmadas.
+- Adiciona modelo de dados, script ReportLab/Matplotlib reutilizável, gráficos por severidade/categoria e seção final com issues GitHub completas.
+- Orienta geração A4 em ambiente Python isolado e verificação visual de todas as páginas antes do handoff.
+
+
 ## Auditoria integral obrigatória em toda tarefa
 
 - Remove seleção adaptativa de checklists e exige revisão dos 20 domínios em toda tarefa de desenvolvimento.
@@ -45,7 +54,7 @@
 - Define a identificação do padrão de qualidade de cada projeto a partir de instruções, configurações, testes, CI e exemplos existentes.
 - Exige preservar ou melhorar consistência, arquitetura, interface, segurança, testes e documentação a cada evolução.
 - Orienta a releitura das regras persistidas no repositório em novas conversas, sem depender de memória do chat.
-- Mantém validação proporcional ao risco e evita auditorias completas para tarefas pequenas.
+- Mantém as correções proporcionais ao risco sem reduzir a cobertura da auditoria integral obrigatória em cada tarefa.
 
 ## Ativação automática e primeira conversa
 
@@ -71,7 +80,7 @@
 ## Direção do produto — foco em Vibe Coding
 
 - Posiciona a DevExcellence como uma skill prática para transformar ideias em aplicações funcionais por meio de linguagem natural e iteração rápida.
-- Mantém segurança e qualidade como proteções proporcionais, não como auditoria obrigatória em toda tarefa.
+- Mantém segurança e qualidade integradas ao Vibe Coding; a política atual exige auditoria integral em toda tarefa de desenvolvimento.
 - Prioriza construir, executar, corrigir e iterar, com interação simples para o usuário.
 
 ## 0.4.0 — eficiência de contexto e redução de tokens

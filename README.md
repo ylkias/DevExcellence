@@ -21,6 +21,7 @@ A Skill orienta o agente a identificar, corrigir, prevenir e validar problemas c
 - **Resíduos de Vibe Coding:** localizar e remover rotas temporárias, mocks expostos, credenciais de teste e atalhos de desenvolvimento confirmados.
 - **Segredos e hardcode:** localizar chaves, tokens, senhas e credenciais no código e no histórico disponível; orientar rotação quando houver exposição.
 - **Segurança de aplicações:** identificar riscos como SQL Injection, XSS, CSRF, SSRF, IDOR, mass assignment e validação insuficiente.
+- **Auditoria de segurança com PDF:** detectar a stack e revisar isolamento de dados, permissões server-side, IDOR em todos os handlers, segredos expostos e XSS; gerar relatório com evidências linha a linha e issues prontas para o GitHub.
 - **Uploads e arquivos:** corrigir validação de arquivos, permissões, tamanho, tipo, conteúdo e armazenamento.
 - **Banco de dados:** revisar consultas, migrations, integridade, transações, índices e consistência dos dados.
 - **Pagamentos e webhooks:** validar preços no servidor, assinaturas, eventos e estados de pagamento.
@@ -87,6 +88,7 @@ A ativação automática depende dos recursos e das regras do agente. Alguns amb
 
 - [Instruções principais da Skill](skills/devexcellence/SKILL.md)
 - [Auditoria integral](skills/devexcellence/checklists/FULL-AUDIT.md)
+- [Auditoria de segurança stack-aware e PDF](skills/devexcellence/references/SECURITY-AUDIT-PDF.md)
 - [Checklists de segurança](skills/devexcellence/checklists/)
 - [Padrão de qualidade](docs/QUALITY-STANDARD.md)
 - [Instalação](docs/INSTALLATION.md)
