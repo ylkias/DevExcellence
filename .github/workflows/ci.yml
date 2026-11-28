@@ -34,6 +34,10 @@ jobs:
         run: npm test
       - name: Validate installable Agent Skill package
         run: node scripts/validate-skill-package.mjs
+      - name: Validate security audit PDF assets
+        run: |
+          python3 -m py_compile skills/devexcellence/templates/security-audit/generate_report.py
+          python3 -m json.tool skills/devexcellence/templates/security-audit/audit-data.example.json > /dev/null
       - name: CLI smoke test
         run: node cli/bin/devexcellence.js check --fail-on never --no-secrets --json
       - name: Context plan smoke test

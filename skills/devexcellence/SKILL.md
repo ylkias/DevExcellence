@@ -111,7 +111,7 @@ Use [AI-APPLICATIONS.md](./checklists/AI-APPLICATIONS.md) for products that proc
 
 ## Specialized stack-aware security audit and PDF report
 
-When the user explicitly asks for the five-category security audit, a file-by-file evidence review, or a security-audit PDF, follow SECURITY-AUDIT-PDF.md in the references. This focused workflow complements, and does not replace, the mandatory 20-checklist full-project audit.
+When the user explicitly asks for the five-category security audit, a file-by-file evidence review, or a security-audit PDF, follow [SECURITY-AUDIT-PDF.md](./references/SECURITY-AUDIT-PDF.md) in the references. This focused workflow complements, and does not replace, the mandatory 20-checklist full-project audit.
 
 - Detect and document the actual language, backend/frontend frameworks, ORM/query builder, database, authentication and isolation mechanisms, route system, build output, and deploy/CI/Helm/Terraform/Docker files before mapping controls.
 - Review all five categories: tenant/owner data isolation; frontend permission gates versus server enforcement; IDOR across every backend handler; embedded/default/history/bundle secrets; and unsafe HTML/DOM/URL/script inputs that can cause XSS.
@@ -119,7 +119,7 @@ When the user explicitly asks for the five-category security audit, a file-by-fi
 - Report only vulnerabilities confirmed in inspected source/configuration. Recalculate exact line numbers immediately before handoff. Include redacted code excerpts, exploitability, conditions/feature flags, severity, impact, and a correction recommendation.
 - Record verified controls as evidence-backed strengths. Keep unverified or blocked areas separate; never convert missing evidence into a finding or a pass.
 - Keep the audit read-only against application code unless the user separately authorizes remediation. Generate the PDF and supporting audit artifacts only under docs/security-audit/.
-- Produce docs/security-audit/relatorio-auditoria-seguranca.pdf, preserve the generator and evidence JSON for regeneration, and include complete actionable GitHub issue Markdown in the final PDF section.
+- Produce docs/security-audit/relatorio-auditoria-seguranca.pdf, copy the bundled [PDF generator](./templates/security-audit/generate_report.py) and [audit-data template](./templates/security-audit/audit-data.example.json) and preserve the evidence JSON for regeneration, and include complete actionable GitHub issue Markdown in the final PDF section.
 - Use an isolated Python virtual environment for PDF dependencies. Render and visually inspect every PDF page, confirm page count and that the GitHub issues section is last, and fix layout defects before claiming completion.
 - In the final chat response, list verified findings file by file and line by line, then strengths, handler coverage, non-applicable categories, limitations, and exact artifact paths.
 
