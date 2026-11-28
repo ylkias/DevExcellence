@@ -42,6 +42,9 @@ def validate(d):
         f["severity"] = severity(f["severity"])
     for i, issue in enumerate(d.get("issues", []), 1):
         if not all(issue.get(k) for k in ("title", "labels", "body")): raise ValueError(f"Issue {i}: title, labels e body são obrigatórios")
+        labels = issue["labels"] if isinstance(issue["labels"], list) else [str(issue["labels"])]
+        if issue["title"] not in issue["body"] or any(str(label) not in issue["body"] for label in labels):
+            raise ValueError(f"Issue {i}: body deve conter o título e todas as labels para permitir copiar/colar sem contexto externo")
     for k in ("scope_details", "strengths", "weaknesses", "findings", "recommendations", "issues", "coverage"):
         d.setdefault(k, [] if k != "coverage" else {})
     return d
@@ -90,9 +93,9 @@ def build(d, out):
     st.add(ParagraphStyle(name="Smallx", parent=st["BodyText"], fontSize=7.2, leading=9.4, textColor=INK, splitLongWords=1))
     st.add(ParagraphStyle(name="CodeX", parent=st["Code"], fontName="Courier", fontSize=6.5, leading=8.2, textColor=INK, backColor=PALE, borderPadding=6, leftIndent=4, rightIndent=4, spaceBefore=4, spaceAfter=7))
     st.add(ParagraphStyle(name="IssueH", parent=st["Heading3"], fontSize=9.3, leading=12, textColor=INK, spaceBefore=8, spaceAfter=4, keepWithNext=True))
-    title = f"Relatório de Auditoria de Segurança - {d['project_name']}"; out.parent.mkdir(parents=True, exist_ok=True)
+    title = f"Relatório de Auditoria de Segurança — {d['project_name']}"; out.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(str(out), pagesize=A4, rightMargin=2*cm, leftMargin=2*cm, topMargin=1.8*cm, bottomMargin=1.8*cm, title=title, author="DevExcellence")
-    story = [Spacer(1, 2.2*cm), Paragraph("DEVEXCELLENCE", ParagraphStyle("Brand", parent=st["Normal"], fontName="Helvetica-Bold", fontSize=10, textColor=colors.HexColor(COLORS["strong"]), spaceAfter=22)), Paragraph("Relatório de Auditoria de Segurança", st["Cover"]), p(d["project_name"], st["Bodyx"]), Spacer(1, .5*cm)]
+    story = [Spacer(1, 2.2*cm), Paragraph("DEVEXCELLENCE", ParagraphStyle("Brand", parent=st["Normal"], fontName="Helvetica-Bold", fontSize=10, textColor=colors.HexColor(COLORS["strong"]), spaceAfter=22)), Paragraph("Relatório de Auditoria de Segurança — "+txt(d["project_name"]), st["Cover"]), Spacer(1, .5*cm)]
     cover = [[p("Data", st["Smallx"]), p(d["audit_date"], st["Bodyx"])], [p("Escopo", st["Smallx"]), p(d["scope"], st["Bodyx"])], [p("Stack detectada", st["Smallx"]), p(d["stack"], st["Bodyx"])]]
     t = Table(cover, colWidths=[3.2*cm, 13*cm]); t.setStyle(TableStyle([("BACKGROUND",(0,0),(0,-1),PALE),("VALIGN",(0,0),(-1,-1),"TOP"),("BOX",(0,0),(-1,-1),.6,BORDER),("INNERGRID",(0,0),(-1,-1),.35,BORDER),("LEFTPADDING",(0,0),(-1,-1),8),("RIGHTPADDING",(0,0),(-1,-1),8),("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8)])); story += [t, Spacer(1,.8*cm), Paragraph("Nota metodológica",st["H2x"]), p(d["methodology"],st["Bodyx"])]
     if d["scope_details"]:
