@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { auditTestFiles } from "./test-audit.js";
 
 const SKIP = new Set([".git", "node_modules", ".next", ".nuxt", "dist", "build", "coverage", ".turbo", ".venv", "vendor", "__pycache__"]);
-const TEXT_EXT = new Set([".js",".jsx",".mjs",".cjs",".ts",".tsx",".json",".yml",".yaml",".toml",".ini",".env",".py",".go",".rs",".java",".kt",".php",".rb",".cs",".sh",".ps1",".sql",".html",".css",".scss",".vue",".svelte",".md",".txt",".xml",".properties"]);
+const TEXT_EXT = new Set([".js",".jsx",".mjs",".cjs",".ts",".tsx",".json",".yml",".yaml",".toml",".ini",".env",".py",".go",".rs",".java",".kt",".php",".rb",".cs",".sh",".ps1",".sql",".html",".css",".scss",".vue",".svelte",".md",".txt",".xml",".properties",".pem",".key",".crt",".cer"]);
 const RANK = { info: 0, low: 1, medium: 2, high: 3, critical: 4 };
 
 function add(results, id, title, severity, status, evidence, extra = {}) {
@@ -42,7 +42,7 @@ export function detectStack(root) {
   if (has("pom.xml","build.gradle","build.gradle.kts")) stack.push("Java/Kotlin");
   if (has("composer.json")) stack.push("PHP");
   if (has("Gemfile")) stack.push("Ruby");
-  if (fs.readdirSync(root).some((n) => /\.csproj$|\.sln$/i.test(n))) stack.push(".NET");
+  try { if (fs.readdirSync(root).some((n) => /\.csproj$|\.sln$/i.test(n))) stack.push(".NET"); } catch { /* inventory reports inaccessible root */ }
   if (has("Dockerfile","compose.yaml","docker-compose.yml")) stack.push("Docker");
   if (has("next.config.js","next.config.mjs","next.config.ts")) stack.push("Next.js");
   return [...new Set(stack)];
