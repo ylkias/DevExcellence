@@ -116,8 +116,7 @@ function vulnerabilityScan(root, results, options = {}) {
   const binary = options.trivyPath || "trivy";
   const prefix = Array.isArray(options.trivyArgs) ? options.trivyArgs : [];
   const spawn = (args) => spawnSync(binary, [...prefix, ...args], {
-    cwd: root, encoding: "utf8", timeout: 600000, maxBuffer: 30 * 1024 * 1024, shell: false,
-    env: { ...process.env, TRIVY_DISABLE_VEX_NOTICE: "true" }
+    cwd: root, encoding: "utf8", timeout: 600000, maxBuffer: 30 * 1024 * 1024, shell: false
   });
   const versionRun = spawn(["--version"]);
   if (versionRun.error || versionRun.status !== 0) {
@@ -170,9 +169,13 @@ function vulnerabilityScan(root, results, options = {}) {
         severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
       findings.push(record);
-      add(results, "VULN-CVE", vulnerabilityId + " — " + record.package, severity, "review",
+      const findingId = cveIds.length ? "VULN-CVE" : "VULN-ADVISORY";
+      const displayId = cveIds.length ? cveIds.join(", ") : vulnerabilityId;
+      add(results, findingId, displayId + " (" + vulnerabilityId + ") — " + record.package, severity, "review",
         "Versão instalada: " + record.installedVersion + "; versão corrigida: " + (record.fixedVersion || "não informada") +
-        "; CVSS: " + (record.cvss ?? "não informado") + ". Confirme o advisory e a aplicabilidade antes de priorizar a correção.",
+        "; CVSS: " + (record.cvss ?? "não informado") + "; fonte: " + (record.dataSource || "não informada") +
+        "; origem da severidade: " + (record.severitySource || "não informada") +
+        "; advisory: " + (record.advisoryUrl || "não informado") + ". Confirme a aplicabilidade antes de priorizar a correção.",
         record);
     }
   }
