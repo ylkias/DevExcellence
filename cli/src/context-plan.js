@@ -7,7 +7,8 @@ export const CONTEXT_MODULES = [
   "QUALITY", "SECURITY", "TESTING", "API", "DATABASE", "INTEGRITY",
   "FRONTEND-UX", "FORMATTING", "INTERNATIONALIZATION", "PRIVACY-LGPD",
   "PERFORMANCE", "RESILIENCE", "OBSERVABILITY", "DELIVERY",
-  "SUPPLY-CHAIN", "BACKUP-RECOVERY", "QUALITY-SCORE"
+  "SUPPLY-CHAIN", "BACKUP-RECOVERY", "QUALITY-SCORE", "AI-APPLICATIONS",
+  "DEVELOPMENT-ARTIFACTS", "TRUST-BOUNDARIES"
 ];
 
 const BASE_MODULES = ["QUALITY", "SECURITY", "TESTING"];
@@ -24,7 +25,10 @@ const SIGNALS = [
   { pattern: /(^|\/)(performance|benchmark|load|stress)(\/|$)|cache|profil(e|ing)|query-plan/i, modules: ["PERFORMANCE", "RESILIENCE"] },
   { pattern: /(^|\/)(privacy|lgpd|gdpr|consent)(\/|$)|personal.?data|data.?subject/i, modules: ["PRIVACY-LGPD", "SECURITY"] },
   { pattern: /(^|\/)(dependencies|vendor|third.party|supply.chain)(\/|$)|lock$|lock\./i, modules: ["SUPPLY-CHAIN"] },
-  { pattern: /format|mask|currency|decimal|date|phone|postal|cpf|cnpj/i, modules: ["FORMATTING"] }
+  { pattern: /format|mask|currency|decimal|date|phone|postal|cpf|cnpj/i, modules: ["FORMATTING"] },
+  { pattern: /(^|\\/)(ai|llm|agents?|prompts?|rag|embeddings?|vector|mcp)(\\/|$)|openai|anthropic|ollama|model\\.(ts|js)$/i, modules: ["AI-APPLICATIONS", "SECURITY", "TRUST-BOUNDARIES"] },
+  { pattern: /(^|\\/)(tmp|temporary|debug|devtools?|fixtures?|scripts?|artifacts?)(\\/|$)|\\.(env|pem|key|p12|pfx)$/i, modules: ["DEVELOPMENT-ARTIFACTS", "SECURITY"] },
+  { pattern: /(^|\\/)(\\.github|\\.gitlab|\\.husky|workflows?|pull_requests?|contributing)(\\/|$)|fork|untrusted|third.party|external.input/i, modules: ["TRUST-BOUNDARIES", "SUPPLY-CHAIN"] }
 ];
 
 function normalizeFile(file) {
@@ -104,10 +108,10 @@ export function createContextPlan(options = {}) {
       note: "Estimativa grosseira para comparação; tokens reais variam conforme o tokenizer, idioma e provedor."
     },
     guidance: files.length
-      ? "Leia somente os módulos listados, além das instruções do projeto e dos arquivos diretamente relacionados. Amplie o escopo quando novos riscos aparecerem."
-      : "Nenhum arquivo alterado foi detectado. Revise o perfil do projeto; use --all para uma auditoria ampla ou --file para informar o escopo.",
+      ? "Este plano apenas prioriza contexto por sinais nos caminhos. Ele NÃO reduz a auditoria obrigatória: leia e avalie os 20 checklists de FULL-AUDIT.md no início e no fim de toda tarefa de desenvolvimento. Domínios não selecionados continuam obrigatórios; marque N/A com justificativa quando realmente não existirem."
+      : "Nenhum arquivo alterado foi detectado. Revise o perfil do projeto e ainda execute a auditoria integral dos 20 checklists; use --all para listar todos no plano ou --file para informar sinais adicionais.",
     limitations: [
-      "A seleção é heurística e depende dos caminhos informados/detectados; revise-a diante de riscos não refletidos no nome dos arquivos.",
+      "A seleção é heurística e serve apenas para priorização de contexto; nunca substitui nem reduz os 20 checklists obrigatórios definidos em FULL-AUDIT.md.",
       "O plano reduz leitura redundante, mas não mede o consumo real do provedor nem substitui verificações de segurança ou testes."
     ]
   };
