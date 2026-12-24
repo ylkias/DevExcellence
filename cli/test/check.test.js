@@ -140,11 +140,11 @@ test("scanner CVEs identifica CVE, pacote, versões, severidade e advisory HTTPS
   const root = fixture();
   try {
     const options = fakeTrivy(root, { Results: [{ Target: "package-lock.json", Vulnerabilities: [{
-      VulnerabilityID: "GHSA-abcd-1234-efgh", VendorIDs: { nvd: ["CVE-2026-12345"] },
+      VulnerabilityID: "GHSA-abcd-1234-efgh", VendorIDs: ["CVE-2026-12345"],
       PkgName: "example", InstalledVersion: "1.0.0", FixedVersion: "1.0.2",
       Severity: "HIGH", CVSS: { nvd: { V3Score: 8.1 } },
       PrimaryURL: "https://nvd.nist.gov/vuln/detail/CVE-2026-12345", Title: "Example vulnerability",
-      DataSource: { Name: "NVD" }
+      DataSource: { Name: "NVD" }, References: ["https://nvd.nist.gov/vuln/detail/CVE-2026-12345", "http://invalid.example/advisory"]
     }] }] });
     const report = runProjectChecks({ root, includeSecrets: false, ...options });
     const finding = report.results.find((item) => item.id === "VULN-CVE");
@@ -156,6 +156,7 @@ test("scanner CVEs identifica CVE, pacote, versões, severidade e advisory HTTPS
     assert.equal(finding.severity, "high");
     assert.equal(finding.cvss, 8.1);
     assert.equal(finding.advisoryUrl, "https://nvd.nist.gov/vuln/detail/CVE-2026-12345");
+    assert.deepEqual(finding.references, ["https://nvd.nist.gov/vuln/detail/CVE-2026-12345"]);
     assert.equal(report.scope.vulnerabilityScan.status, "completed");
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
