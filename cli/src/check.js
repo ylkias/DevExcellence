@@ -142,7 +142,7 @@ export function runProjectChecks(options = {}) {
   const ci = fs.existsSync(path.join(root, ".github", "workflows")) || [".gitlab-ci.yml","Jenkinsfile","azure-pipelines.yml"].some((x) => fs.existsSync(path.join(root, x)));
   add(results, "PROJECT-007", "Pipeline CI/CD", ci ? "info" : "medium", ci ? "pass" : "review", ci ? "Configuração localizada; não executada." : "Pipeline não localizada.");
   auditDockerBuildContext(root, results);
-  const inventory = walk(root);
+  const inventory = walk(root, options.maxFiles ?? 3000);
   const testAudit = options.testAudit === false
     ? { summary: { files: 0, testCases: 0, assertions: 0, filesWithoutAssertions: 0, weakAssertionFiles: 0, skippedTests: 0, filesWithoutNegativeCases: 0 }, results: [] }
     : auditTestFiles(inventory.files);
