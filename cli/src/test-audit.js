@@ -24,7 +24,7 @@ function stripComments(source, extension) {
     const char = source[i];
     const next = source[i + 1];
 
-    if (hashComments && char === "#") {
+    if (hashComments && char === "#" && !(extension === ".php" && next === "[")) {
       while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
       continue;
     }
