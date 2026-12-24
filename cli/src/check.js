@@ -144,6 +144,11 @@ function vulnerabilityScan(root, results, options = {}) {
       "O JSON do Trivy não contém a estrutura Results esperada. Nenhuma conclusão sobre CVEs pode ser feita.");
     return { status: "error", scanner: "Trivy", available: true, scanned: false, vulnerabilities: 0, version };
   }
+  if (report.Results.length === 0) {
+    add(results, "VULN-004", "Nenhum componente reconhecido para análise", "medium", "review",
+      "O Trivy não identificou targets compatíveis no projeto. A cobertura de CVEs não foi confirmada; verifique manifests, lockfiles, formatos e artefatos suportados.");
+    return { status: "not_verified", scanner: "Trivy", available: true, scanned: true, vulnerabilities: 0, version, database: { updateMode: "Trivy default", freshness: "not_reported_by_scanner_output" } };
+  }
   const findings = [];
   for (const target of report.Results) {
     for (const item of (Array.isArray(target?.Vulnerabilities) ? target.Vulnerabilities : [])) {
