@@ -284,7 +284,7 @@ export function runProjectChecks(options = {}) {
   const blocking = results.some((x) => ["fail","review"].includes(x.status) && RANK[x.severity] >= threshold);
   return {
     tool: "DevExcellence CLI", version: "0.5.0", projectRoot: root, generatedAt: new Date().toISOString(), stack,
-    scope: { networkAccess: "possible", networkReason: "Trivy may download or update its vulnerability database", externalScannerExecuted: vulnerability.available, vulnerabilityScan: vulnerability, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
+    scope: { networkAccess: vulnerability.available, networkReason: "Trivy may download or update its vulnerability database", externalScannerExecuted: vulnerability.available, vulnerabilityScan: vulnerability, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
     summary: { checks: results.length, findings: results.filter((x) => ["fail","review"].includes(x.status)).length, gate: blocking ? "FAIL" : "PASS", failOn: options.failOn || "critical", testAudit: testAudit.summary, vulnerabilityScan: vulnerability },
     results,
     limitations: ["Varredura de segredos é heurística e pode gerar falsos positivos/negativos.", "Auditoria de testes é estática/heurística; não identifica com confiabilidade autoria IA/humana e não prova efetividade.", "A análise de vulnerabilidades depende do Trivy e de sua base local/remota; componentes e formatos não reconhecidos não são cobertos. Trivy pode atualizar bases de dados pela rede.",
