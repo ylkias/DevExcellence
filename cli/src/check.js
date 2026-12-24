@@ -254,7 +254,7 @@ export function runProjectChecks(options = {}) {
   const trackedEnv = (() => {
     const r = spawnSync("git", ["ls-files", "--cached"], { cwd: root, encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
     if (r.error || r.status !== 0) return [];
-    return r.stdout.split(/\\r?\\n/).filter((file) => /^\\.env(?:\\.|$)/i.test(path.posix.basename(file)));
+    return r.stdout.split(/\r?\n/).filter((file) => /^\.env(?:\.|$)/i.test(path.posix.basename(file)));
   })();
   if (trackedEnv.length) for (const file of trackedEnv) add(results, "SEC-CLI-005", "Arquivo .env versionado", "critical", "fail", "Arquivo de ambiente parece estar no Git; remova-o do histórico conforme política e rotacione segredos.", { file });
   else if (!ignored) add(results, "SEC-CLI-006", "Regras de exclusão .env", "medium", "review", "Não foi encontrada regra explícita de exclusão .env.");
@@ -267,7 +267,10 @@ export function runProjectChecks(options = {}) {
     const scan = secretScan(inventory.files, results);
     if (scan.capped) add(results, "SEC-CLI-007", "Limite da varredura de segredos", "medium", "review", "A análise de padrões de segredo atingiu o limite de 100 ocorrências.");
   }
-  const vulnerability = options.includeVulnerabilities === false\n    ? { status: "skipped", scanner: "Trivy", available: false, scanned: false, vulnerabilities: 0 }\n    : vulnerabilityScan(root, results, options);\n  if (options.runCommands) runConfigured(root, results);
+  const vulnerability = options.includeVulnerabilities === false
+    ? { status: "skipped", scanner: "Trivy", available: false, scanned: false, vulnerabilities: 0 }
+    : vulnerabilityScan(root, results, options);
+  if (options.runCommands) runConfigured(root, results);
   const threshold = options.failOn === "never" ? Infinity : RANK[options.failOn] ?? RANK.critical;
   const blocking = results.some((x) => ["fail","review"].includes(x.status) && RANK[x.severity] >= threshold);
   return {
