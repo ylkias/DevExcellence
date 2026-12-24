@@ -10,9 +10,9 @@ Supporting layers:
 
 1. Core skill: provider-neutral instructions, checklists, and report templates.
 2. Host adapters (optional): thin integration metadata for agents that require a special format or discovery path.
-3. CLI (planned): deterministic local checks and machine-readable results.
-4. CI/CD integrations (planned/examples): run repeatable checks and enforce repository policies.
-5. Reports: human-readable and, later, machine-readable evidence from each run.
+3. CLI (implemented, optional): deterministic local checks, production-artifact hygiene audits, context planning, assessment scoring, and machine-readable results. The Skill remains usable without it.
+4. CI/CD integration (implemented for this repository): GitHub Actions validates the CLI, installable Skill package, PDF report assets, smoke tests, and production-artifact release gate.
+5. Reports: human-readable and machine-readable evidence from each run; sensitive reports stay local by default unless the project owner decides otherwise.
 
 ## Design constraints
 
@@ -29,7 +29,7 @@ Multi-agent execution is optional. A coordinator may assign independent, bounded
 
 ## CLI boundary
 
-The CLI should execute deterministic checks, normalize results, and produce reports. It should not replace the LLM's contextual understanding of requirements or architecture. The skill remains usable without the CLI.
+The CLI executes deterministic local checks, normalizes results, and produces reports. It complements rather than replaces the LLM's contextual understanding of requirements or architecture. The Skill remains usable without the CLI, and the CLI does not require network access for its local checks.
 
 ## Reporting model
 
