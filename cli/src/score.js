@@ -76,7 +76,8 @@ export function evaluateAssessment(input, options = {}) {
   const score = evaluated ? round(earned / evaluated * 100) : null;
   const coverage = applicable ? round(evaluated / applicable * 100) : 0;
   const open = (severity) => findings.filter((f) => f.severity === severity && f.status === "open");
-  const critical = open("critical"), high = open("high");
+  const critical = findings.filter((f) => f.severity === "critical" && !["resolved", "false_positive"].includes(f.status));
+  const high = open("high");
   let releaseGate = "PASS";
   if (critical.length) releaseGate = "BLOCKED";
   else if (score === null || coverage < minCoverage) releaseGate = "PROVISIONAL";
