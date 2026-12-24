@@ -100,11 +100,11 @@ function runConfigured(root, results) {
 }
 
 
-function safeAdvisoryUrl(value) {
+function safeField(value, fallback = "", limit = 256) {\n  if (typeof value !== "string") return fallback;\n  const normalized = value.replace(/[\\u0000-\\u001f\\u007f|]/g, " ").replace(/\\s+/g, " ").trim().slice(0, limit);\n  return normalized || fallback;\n}\nfunction safeAdvisoryUrl(value) {
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" ? url.toString() : null;
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
   } catch { return null; }
 }
 function vulnerabilityScan(root, results, options = {}) {
@@ -143,7 +143,7 @@ function vulnerabilityScan(root, results, options = {}) {
   const findings = [];
   for (const target of report.Results) {
     for (const item of (Array.isArray(target?.Vulnerabilities) ? target.Vulnerabilities : [])) {
-      const vulnerabilityId = typeof item?.VulnerabilityID === "string" ? item.VulnerabilityID.slice(0, 128) : "UNKNOWN";
+      const vulnerabilityId = safeField(item?.VulnerabilityID, "UNKNOWN", 128);
       const vendorIds = item?.VendorIDs && typeof item.VendorIDs === "object" ? Object.values(item.VendorIDs).flat() : [];
       const cveIds = [...new Set([vulnerabilityId, ...vendorIds].filter((id) => typeof id === "string" && /^CVE-\d{4}-\d{4,}$/i.test(id)))];
       const severityValue = String(item?.Severity || "UNKNOWN").toLowerCase();
@@ -153,15 +153,15 @@ function vulnerabilityScan(root, results, options = {}) {
       const record = {
         vulnerabilityId,
         cveIds,
-        package: String(item?.PkgName || "unknown").slice(0, 256),
-        installedVersion: String(item?.InstalledVersion || "unknown").slice(0, 128),
-        fixedVersion: String(item?.FixedVersion || "").slice(0, 256) || null,
+        package: safeField(item?.PkgName, "unknown", 256),
+        installedVersion: safeField(item?.InstalledVersion, "unknown", 128),
+        fixedVersion: safeField(item?.FixedVersion, "", 256) || null,
         severity,
         cvss: cvss ?? null,
-        target: String(target?.Target || "").slice(0, 512),
+        target: safeField(target?.Target, "", 512),
         title: String(item?.Title || item?.Description || vulnerabilityId).replace(/[\r\n]+/g, " ").slice(0, 500),
         advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
-        dataSource: typeof item?.DataSource?.Name === "string" ? item.DataSource.Name.slice(0, 200) : null
+        dataSource: safeField(item?.DataSource?.Name, "", 200) || null,\n        severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
       findings.push(record);
       add(results, "VULN-CVE", vulnerabilityId + " — " + record.package, severity, "review",
@@ -174,7 +174,7 @@ function vulnerabilityScan(root, results, options = {}) {
     add(results, "VULN-000", "Nenhuma vulnerabilidade conhecida identificada", "info", "pass",
       "Trivy concluiu a análise sem retornar vulnerabilidades conhecidas nos componentes que conseguiu identificar. Isso não comprova ausência de falhas.");
   }
-  return { status: "completed", scanner: "Trivy", available: true, scanned: true, vulnerabilities: findings.length, version };
+  return { status: "completed", scanner: "Trivy", available: true, scanned: true, vulnerabilities: findings.length, version, database: { updateMode: "Trivy default", freshness: "not_reported_by_scanner_output" } };
 }
 
 function auditDockerBuildContext(root, results) {
