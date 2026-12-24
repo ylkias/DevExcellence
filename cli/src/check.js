@@ -148,7 +148,7 @@ function vulnerabilityScan(root, results, options = {}) {
   for (const target of report.Results) {
     for (const item of (Array.isArray(target?.Vulnerabilities) ? target.Vulnerabilities : [])) {
       const vulnerabilityId = safeField(item?.VulnerabilityID, "UNKNOWN", 128);
-      const vendorIds = item?.VendorIDs && typeof item.VendorIDs === "object" ? Object.values(item.VendorIDs).flat() : [];
+      const vendorIds = Array.isArray(item?.VendorIDs) ? item.VendorIDs : item?.VendorIDs && typeof item.VendorIDs === "object" ? Object.values(item.VendorIDs).flat() : [];
       const cveIds = [...new Set([vulnerabilityId, ...vendorIds].filter((id) => typeof id === "string" && /^CVE-\d{4}-\d{4,}$/i.test(id)))];
       const severityValue = String(item?.Severity || "UNKNOWN").toLowerCase();
       const severity = ["critical", "high", "medium", "low"].includes(severityValue) ? severityValue : "unknown";
@@ -164,7 +164,7 @@ function vulnerabilityScan(root, results, options = {}) {
         cvss: cvss ?? null,
         target: safeField(target?.Target, "", 512),
         vulnerabilityTitle: safeField(item?.Title || item?.Description || vulnerabilityId, vulnerabilityId, 500),
-        advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
+        advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),\n        references: (Array.isArray(item?.References) ? item.References : []).map(safeAdvisoryUrl).filter(Boolean).slice(0, 20),
         dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
         severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
