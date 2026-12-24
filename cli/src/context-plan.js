@@ -26,9 +26,9 @@ const SIGNALS = [
   { pattern: /(^|\/)(privacy|lgpd|gdpr|consent)(\/|$)|personal.?data|data.?subject/i, modules: ["PRIVACY-LGPD", "SECURITY"] },
   { pattern: /(^|\/)(dependencies|vendor|third.party|supply.chain)(\/|$)|lock$|lock\./i, modules: ["SUPPLY-CHAIN"] },
   { pattern: /format|mask|currency|decimal|date|phone|postal|cpf|cnpj/i, modules: ["FORMATTING"] },
-  { pattern: /(^|\\/)(ai|llm|agents?|prompts?|rag|embeddings?|vector|mcp)(\\/|$)|openai|anthropic|ollama|model\\.(ts|js)$/i, modules: ["AI-APPLICATIONS", "SECURITY", "TRUST-BOUNDARIES"] },
-  { pattern: /(^|\\/)(tmp|temporary|debug|devtools?|fixtures?|scripts?|artifacts?)(\\/|$)|\\.(env|pem|key|p12|pfx)$/i, modules: ["DEVELOPMENT-ARTIFACTS", "SECURITY"] },
-  { pattern: /(^|\\/)(\\.github|\\.gitlab|\\.husky|workflows?|pull_requests?|contributing)(\\/|$)|fork|untrusted|third.party|external.input/i, modules: ["TRUST-BOUNDARIES", "SUPPLY-CHAIN"] }
+  { pattern: /(^|\/)(ai|llm|agents?|prompts?|rag|embeddings?|vector|mcp)(\/|$)|openai|anthropic|ollama|model\\.(ts|js)$/i, modules: ["AI-APPLICATIONS", "SECURITY", "TRUST-BOUNDARIES"] },
+  { pattern: /(^|\/)(tmp|temporary|debug|devtools?|fixtures?|scripts?|artifacts?)(\/|$)|\\.(env|pem|key|p12|pfx)$/i, modules: ["DEVELOPMENT-ARTIFACTS", "SECURITY"] },
+  { pattern: /(^|\/)(\\.github|\\.gitlab|\\.husky|workflows?|pull_requests?|contributing)(\/|$)|fork|untrusted|third.party|external.input/i, modules: ["TRUST-BOUNDARIES", "SUPPLY-CHAIN"] }
 ];
 
 function normalizeFile(file) {
@@ -128,7 +128,7 @@ export function renderContextPlanText(plan) {
     "Arquivos de entrada:",
     ...(plan.changedFiles.length ? plan.changedFiles.map((file) => "- " + file) : ["- Nenhum arquivo alterado detectado"]),
     "",
-    "Carregar somente estes checklists:",
+    "Módulos priorizados por sinais (não exclusivos):",
     ...plan.modules.map((item) => "- " + item.path + (item.available ? "" : " [não encontrado]") + " — " + item.reasons.join("; ")),
     "",
     plan.guidance,
