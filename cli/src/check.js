@@ -109,7 +109,7 @@ function auditDockerBuildContext(root, results) {
       const rel = path.posix.join(relative, entry.name);
       if (entry.isDirectory()) {
         if (!SKIP.has(entry.name)) visit(path.join(dir, entry.name), rel);
-      } else if (entry.isFile() && /^Dockerfile(?:\\..+)?$/i.test(entry.name)) {
+      } else if (entry.isFile() && (entry.name.toLowerCase() === "dockerfile" || entry.name.toLowerCase().startsWith("dockerfile."))) {
         dockerfiles.push(rel);
       }
     }
@@ -119,18 +119,22 @@ function auditDockerBuildContext(root, results) {
     const full = path.join(root, ...dockerfile.split("/"));
     let content;
     try { content = fs.readFileSync(full, "utf8"); } catch { continue; }
-    const copiesWholeContext = new RegExp("^\\\\s*(?:COPY|ADD)\\\\s+(?:--[^\\\\s]+\\\\s+)*\\\\.\\\\/?\\\\s+", "im").test(content);
+    const copiesWholeContext = new RegExp("^\\s*(?:COPY|ADD)\\s+(?:--[^\\s]+\\s+)*\\.\\/?\\s+", "im").test(content);
     if (!copiesWholeContext) continue;
     const specificIgnore = full + ".dockerignore";
     const ignorePath = fs.existsSync(specificIgnore) ? specificIgnore : path.join(root, ".dockerignore");
     let lines = [];
     if (fs.existsSync(ignorePath)) {
-      try {
-        lines = fs.readFileSync(ignorePath, "utf8").split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
-      } catch {}
+      try { lines = fs.readFileSync(ignorePath, "utf8").split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("#")); } catch {}
     }
-    const excludesTestDirs = lines.some((line) => /(?:^|\\/)(?:test|tests|__tests__|__mocks__|__fixtures__|__snapshots__)(?:\\/|$)/i.test(line));
-    const excludesTestFiles = lines.some((line) => /(?:\\*\\.test\\.\\*|\\*\\.spec\\.\\*|\\*_test\\.(?:go|py)|test_\\*\\.py)/i.test(line));
+    const excludesTestDirs = lines.some((line) => {
+      const value = line.toLowerCase();
+      return ["test", "tests", "__tests__", "__mocks__", "__fixtures__", "__snapshots__", "coverage"].some((name) => value === name || value.endsWith("/" + name) || value.endsWith("/" + name + "/**") || value.endsWith("/" + name + "/"));
+    });
+    const excludesTestFiles = lines.some((line) => {
+      const value = line.toLowerCase();
+      return value.includes("*.test.*") || value.includes("*.spec.*") || value.includes("*_test.go") || value.includes("*_test.py") || value.includes("test_*.py");
+    });
     if (!excludesTestDirs || !excludesTestFiles) {
       add(results, "PROD-DOCKER-001", "Contexto Docker pode incluir arquivos de teste", "high", "review",
         !fs.existsSync(ignorePath)
