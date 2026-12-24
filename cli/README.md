@@ -29,11 +29,21 @@ node cli/bin/devexcellence.js context-plan --all
 
 Faz verificações locais e heurísticas: detecção de stack, lockfile, README, licença, estrutura de testes, auditoria estática dos arquivos de teste, CI, proteção de arquivos `.env`, arquivos de ambiente rastreados pelo Git e padrões comuns de possíveis segredos.
 
-Opções: `--json`, `--output arquivo`, `--fail-on critical|high|medium|low|never`, `--run`, `--no-secrets`, `--no-test-audit`.
+Opções: `--json`, `--output arquivo`, `--fail-on critical|high|medium|low|never`, `--run`, `--no-secrets`, `--no-test-audit`, `--no-vulnerabilities`.
 
 A auditoria de testes procura casos sem assertions, assertions fracas/tautológicas, testes ignorados, mocks excessivos e ausência de cenários negativos/limites reconhecíveis. Ela não consegue comprovar a autoria por IA nem a efetividade real dos testes. A varredura de segredos não é SAST/DAST, pentest ou auditoria completa de dependências. Valores que pareçam segredos não são incluídos no resultado. A varredura é heurística e limitada a arquivos de texto com tamanho controlado.
 
 A auditoria estática dos arquivos de teste é executada por padrão; use `--fail-on high` para bloquear a partir da severidade alta ou `--no-test-audit` para desativá-la. Consulte [Auditoria de testes](../docs/TEST-AUDIT.md).
+
+#### Inteligência de vulnerabilidades e CVEs
+
+Por padrão, `check` tenta executar o [Trivy](https://trivy.dev/latest/getting-started/installation/) para analisar o filesystem local com o scanner de vulnerabilidades (`trivy fs --scanners vuln`). O Trivy reconhece pacotes de sistemas operacionais, dependências específicas de linguagens e alguns softwares não empacotados; a cobertura depende dos arquivos, formatos e versões que ele consegue identificar. Não existe garantia de detecção para toda linguagem, binário ou componente.
+
+Instale o Trivy seguindo a documentação oficial antes de executar a análise. O scanner mantém uma base de vulnerabilidades que pode ser baixada/atualizada pela rede; portanto, o comando pode exigir conectividade e acesso aos registries configurados. O código do projeto é analisado localmente pelo Trivy. A versão do scanner e o status da análise são registrados no relatório. Se o Trivy estiver ausente, falhar, retornar JSON inválido ou não concluir, o relatório marcará a cobertura como `not_verified` ou `error` — nunca como análise limpa.
+
+Cada achado inclui, quando fornecidos pelo scanner: identificador do advisory, CVE(s) relacionados, pacote, versão instalada, versão corrigida, severidade, CVSS, alvo, fonte de dados e URL HTTPS do advisory. Identificadores GHSA ou de outros catálogos também podem aparecer sem um CVE associado. Severidade e versão corrigida podem variar conforme o advisory do ecossistema/fabricante; confirme a aplicabilidade nas fontes oficiais antes de priorizar. Uma execução sem achados significa apenas que nenhuma vulnerabilidade conhecida foi retornada para os componentes identificados pela base utilizada, não que o projeto esteja livre de vulnerabilidades.
+
+Use `--no-vulnerabilities` somente quando quiser desativar explicitamente essa etapa. A ausência do Trivy gera um item de revisão; para fazer a política de CI bloquear também por cobertura incompleta, use `--fail-on medium`. Consulte as [referências oficiais do Trivy sobre vulnerabilidades](https://trivy.dev/docs/latest/scanner/vulnerability/) e [filesystem](https://trivy.dev/docs/latest/references/configuration/cli/trivy_filesystem/).
 
 Comandos externos só podem ser executados com `--run` e configuração explícita em `.devexcellence/config.json`, usando arrays `argv`; shell não é utilizado. Exemplo: [devexcellence.config.json](../examples/devexcellence.config.json). Revise comandos e permissões antes de habilitá-los.
 
@@ -64,7 +74,7 @@ A auditoria detecta diretórios de teste, arquivos .test.* /.spec.*, padrões co
 
 ## Privacidade e operação
 
-O CLI não possui integração de rede e não envia código ou relatórios. Comandos opcionais são executados localmente no diretório do projeto. O arquivo `.devexcellence/assessment.json` e relatórios/cache locais devem permanecer fora do versionamento conforme `.gitignore`.
+O CLI não envia o código do projeto por uma integração própria. A etapa opcional de vulnerabilidades executa o Trivy localmente e pode acessar a rede para obter/atualizar sua base de vulnerabilidades, conforme a configuração do scanner. O arquivo `.devexcellence/assessment.json` e relatórios/cache locais devem permanecer fora do versionamento conforme `.gitignore`.
 
 ## Testes e limites
 
