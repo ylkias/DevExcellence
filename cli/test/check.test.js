@@ -77,7 +77,7 @@ test("limite de inventário não marca truncamento quando há exatamente o limit
   const root = fixture();
   try {
     for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(root, `file-${i}.js`), "export const value = 1;");
-    const r = runProjectChecks({ root, includeSecrets: false });
+    const r = runProjectChecks({ root, includeSecrets: false, maxFiles: 5 });
     assert.ok(!r.results.some(x => x.id === "SEC-CLI-007" && x.title === "Cobertura da varredura incompleta"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
