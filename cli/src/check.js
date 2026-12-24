@@ -157,7 +157,8 @@ function vulnerabilityScan(root, results, options = {}) {
       const cveIds = [...new Set([vulnerabilityId, ...vendorIds].filter((id) => typeof id === "string" && /^CVE-\d{4}-\d{4,}$/i.test(id)))];
       const severityValue = String(item?.Severity || "UNKNOWN").toLowerCase();
       const severity = ["critical", "high", "medium", "low"].includes(severityValue) ? severityValue : "unknown";
-      const cvssObjects = item?.CVSS && typeof item.CVSS === "object" ? Object.values(item.CVSS) : [];
+      const cvssBySource = item?.CVSS && typeof item.CVSS === "object" ? item.CVSS : {};
+      const cvssObjects = [cvssBySource[item?.SeveritySource], ...Object.values(cvssBySource).filter((entry) => entry !== cvssBySource[item?.SeveritySource])].filter(Boolean);
       const cvss = cvssObjects.map((entry) => Number(entry?.V3Score ?? entry?.V2Score ?? entry?.V4Score)).find((n) => Number.isFinite(n) && n >= 0 && n <= 10);
       const record = {
         vulnerabilityId,
