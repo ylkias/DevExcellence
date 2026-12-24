@@ -102,3 +102,37 @@ test("reconhece assertions xUnit/NUnit em C#", () => {
     assert.equal(r.summary.assertions, 1);
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test("ignora marcadores de teste e assertions dentro de strings e comentários", () => {
+  const source = [
+    `const example = "test('fake', expect(value).toBe(true)) https://example.test/*";`,
+    '// test("commented out", () => { expect(false).toBe(true); });',
+    '/* it("also commented", () => { assert(false); }); */'
+  ].join("\n");
+  const f = fixture({ "src/strings.test.js": source });
+  try {
+    const r = auditTestFiles(f.files);
+    assert.equal(r.summary.testCases, 0);
+    assert.equal(r.summary.assertions, 0);
+    assert.ok(r.results.some(x => x.id === "TEST-AI-001"));
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test("preserva chamadas reais após strings com URLs e marcadores de comentário", () => {
+  const source = 'test("handles url", () => { const url = "https://example.test/a/*b*/"; expect(parse(url)).toEqual({ ok: true }); });';
+  const f = fixture({ "src/url.test.js": source });
+  try {
+    const r = auditTestFiles(f.files);
+    assert.equal(r.summary.testCases, 1);
+    assert.equal(r.summary.assertions, 1);
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test("preserva atributos PHP 8 ao remover comentários hash", () => {
+  const f = fixture({ "tests/OrderTest.php": '<?php #[Test] public function testRejectsInvalidOrder() { self::assertTrue($response->isInvalid()); }' });
+  try {
+    const r = auditTestFiles(f.files);
+    assert.equal(r.summary.testCases, 1);
+    assert.equal(r.summary.assertions, 1);
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});

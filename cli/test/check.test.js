@@ -72,3 +72,32 @@ test("reconhece exclusões de diretórios e arquivos de teste no .dockerignore",
     assert.ok(!r.results.some(x=>x.id==="PROD-DOCKER-001"));
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
+
+test("limite de inventário não marca truncamento quando há exatamente o limite de arquivos", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "devexcellence-limit-"));
+  try {
+    for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(root, `file-${i}.js`), "export const value = 1;");
+    const r = runProjectChecks({ root, includeSecrets: false, maxFiles: 5 });
+    assert.ok(!r.results.some(x => x.id === "SEC-CLI-007" && x.title === "Cobertura da varredura incompleta"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("detecta Dockerfile aninhado e aplica dockerignore específico", () => {
+  const root = fixture();
+  try {
+    fs.mkdirSync(path.join(root, "services", "api"), { recursive: true });
+    fs.writeFileSync(path.join(root, "services", "api", "Dockerfile"), "FROM node:22\nCOPY . .\n");
+    fs.writeFileSync(path.join(root, "services", "api", "Dockerfile.dockerignore"), "**/tests\n**/*.test.*\n**/*.spec.*\n");
+    const r = runProjectChecks({ root, includeSecrets: false });
+    assert.ok(r.results.some(x => x.id === "PROD-DOCKER-002" && x.file === "services/api/Dockerfile"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("marca inventário truncado quando há arquivo além do limite", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "devexcellence-limit-"));
+  try {
+    for (let i = 0; i < 6; i++) fs.writeFileSync(path.join(root, `extra-${i}.js`), "export const value = 1;");
+    const r = runProjectChecks({ root, includeSecrets: false, maxFiles: 5 });
+    assert.ok(r.results.some(x => x.id === "SEC-CLI-007" && x.title === "Cobertura da varredura incompleta"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

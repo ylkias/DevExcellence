@@ -106,7 +106,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
     }
     directoriesScanned++;
     for (const entry of entries) {
-      if (filesScanned >= limit) {
+      if (filesScanned > limit) {
         truncated = true;
         return;
       }
@@ -149,6 +149,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
           visit(targetFull, rel);
         } else if (targetStat.isFile()) {
           filesScanned++;
+          if (filesScanned > limit) { truncated = true; return; }
           const forbiddenFile = findForbiddenItem(rel) || findForbiddenItem(targetRelative);
           if (forbiddenFile) record({ ...forbiddenFile, path: rel, kind: "symlink" });
         } else {
@@ -168,6 +169,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
       }
       if (!entry.isFile()) continue;
       filesScanned++;
+      if (filesScanned > limit) { truncated = true; return; }
       const forbidden = findForbiddenItem(rel);
       if (forbidden) record(forbidden);
     }
@@ -183,7 +185,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
     summary: {
       status: clean ? "PASS" : "BLOCKED",
       clean,
-      filesScanned,
+      filesScanned: Math.min(filesScanned, limit),
       directoriesScanned,
       forbiddenItems: findings.length,
       truncated,

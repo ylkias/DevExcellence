@@ -12,20 +12,25 @@ function add(results, id, title, severity, status, evidence, extra = {}) {
 }
 function walk(root, limit = 3000) {
   const files = [];
+  const unreadableDirectories = [];
   function visit(dir, rel = "") {
-    if (files.length >= limit) return;
     let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); }
+    catch { unreadableDirectories.push(rel || "."); return; }
     for (const entry of entries) {
-      if (files.length >= limit) break;
+      if (files.length > limit) return;
       if (entry.isSymbolicLink()) continue;
       const full = path.join(dir, entry.name), relative = path.posix.join(rel, entry.name);
-      if (entry.isDirectory()) { if (!SKIP.has(entry.name)) visit(full, relative); }
-      else if (entry.isFile() && (TEXT_EXT.has(path.extname(entry.name).toLowerCase()) || /^\.env(?:\.|$)/.test(entry.name))) files.push({ full, relative });
+      if (entry.isDirectory()) {
+        if (!SKIP.has(entry.name)) visit(full, relative);
+      } else if (entry.isFile() && (TEXT_EXT.has(path.extname(entry.name).toLowerCase()) || /^\\.env(?:\\.|$)/.test(entry.name))) {
+        files.push({ full, relative });
+      }
     }
   }
   visit(root);
-  return { files, truncated: files.length >= limit };
+  const truncated = files.length > limit;
+  return { files: truncated ? files.slice(0, limit) : files, truncated, unreadableDirectories };
 }
 export function detectStack(root) {
   const has = (...names) => names.some((n) => fs.existsSync(path.join(root, n)));
@@ -95,39 +100,54 @@ function runConfigured(root, results) {
 }
 
 function auditDockerBuildContext(root, results) {
-  let entries = [];
-  try { entries = fs.readdirSync(root); } catch { return; }
-  const dockerfiles = entries.filter((name) => /^Dockerfile(?:\..+)?$/i.test(name));
+  const dockerfiles = [];
+  function visit(dir, relative = "") {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const rel = path.posix.join(relative, entry.name);
+      if (entry.isDirectory()) {
+        if (!SKIP.has(entry.name)) visit(path.join(dir, entry.name), rel);
+      } else if (entry.isFile() && (entry.name.toLowerCase() === "dockerfile" || entry.name.toLowerCase().startsWith("dockerfile."))) {
+        dockerfiles.push(rel);
+      }
+    }
+  }
+  visit(root);
   for (const dockerfile of dockerfiles) {
-    const full = path.join(root, dockerfile);
+    const full = path.join(root, ...dockerfile.split("/"));
     let content;
     try { content = fs.readFileSync(full, "utf8"); } catch { continue; }
-    const copiesWholeContext = /^\s*(?:COPY|ADD)\s+(?:--[^\s]+\s+)*\.\/?\s+/im.test(content);
+    const copiesWholeContext = new RegExp("^\\s*(?:COPY|ADD)\\s+(?:--[^\\s]+\\s+)*\\.\\/?\\s+", "im").test(content);
     if (!copiesWholeContext) continue;
-    const specificIgnore = path.join(root, dockerfile + ".dockerignore");
+    const specificIgnore = full + ".dockerignore";
     const ignorePath = fs.existsSync(specificIgnore) ? specificIgnore : path.join(root, ".dockerignore");
     let lines = [];
     if (fs.existsSync(ignorePath)) {
-      try {
-        lines = fs.readFileSync(ignorePath, "utf8").split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
-      } catch {}
+      try { lines = fs.readFileSync(ignorePath, "utf8").split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("#")); } catch {}
     }
-    const excludesTestDirs = lines.some((line) => /(?:^|\/)(?:test|tests|__tests__|__mocks__|__fixtures__|__snapshots__)(?:\/|$)/i.test(line));
-    const excludesTestFiles = lines.some((line) => /(?:\*\.test\.\*|\*\.spec\.\*|\*_test\.(?:go|py)|test_\*\.py)/i.test(line));
+    const excludesTestDirs = lines.some((line) => {
+      const value = line.toLowerCase();
+      return ["test", "tests", "__tests__", "__mocks__", "__fixtures__", "__snapshots__", "coverage"].some((name) => value === name || value.endsWith("/" + name) || value.endsWith("/" + name + "/**") || value.endsWith("/" + name + "/"));
+    });
+    const excludesTestFiles = lines.some((line) => {
+      const value = line.toLowerCase();
+      return value.includes("*.test.*") || value.includes("*.spec.*") || value.includes("*_test.go") || value.includes("*_test.py") || value.includes("test_*.py");
+    });
     if (!excludesTestDirs || !excludesTestFiles) {
       add(results, "PROD-DOCKER-001", "Contexto Docker pode incluir arquivos de teste", "high", "review",
         !fs.existsSync(ignorePath)
           ? "Dockerfile copia todo o contexto e não possui .dockerignore específico; arquivos de teste podem entrar na imagem. Crie exclusões e valide a imagem/artefato final."
           : "As regras do .dockerignore não demonstram exclusão de diretórios e arquivos de teste. Revise os padrões e valide o artefato final.",
-        { file: dockerfile, ignoreFile: fs.existsSync(ignorePath) ? path.basename(ignorePath) : null });
+        { file: dockerfile, ignoreFile: fs.existsSync(ignorePath) ? path.relative(root, ignorePath) : null });
     } else {
       add(results, "PROD-DOCKER-002", "Exclusões de testes no contexto Docker", "info", "pass",
-        "Foram encontradas regras para diretórios e arquivos de teste em " + path.basename(ignorePath) + ". A imagem final ainda precisa passar por production-audit.",
-        { file: dockerfile, ignoreFile: path.basename(ignorePath) });
+        "Foram encontradas regras para diretórios e arquivos de teste em " + path.relative(root, ignorePath) + ". A imagem final ainda precisa passar por production-audit.",
+        { file: dockerfile, ignoreFile: path.relative(root, ignorePath) });
     }
   }
 }
-
 export function runProjectChecks(options = {}) {
   const root = path.resolve(options.root || process.cwd());
   const results = [], stack = detectStack(root);
@@ -147,7 +167,8 @@ export function runProjectChecks(options = {}) {
   const ci = fs.existsSync(path.join(root, ".github", "workflows")) || [".gitlab-ci.yml","Jenkinsfile","azure-pipelines.yml"].some((x) => fs.existsSync(path.join(root, x)));
   add(results, "PROJECT-007", "Pipeline CI/CD", ci ? "info" : "medium", ci ? "pass" : "review", ci ? "Configuração localizada; não executada." : "Pipeline não localizada.");
   auditDockerBuildContext(root, results);
-  const inventory = walk(root);
+  const inventoryLimit = Number.isInteger(options.maxFiles) ? Math.min(200000, Math.max(1, options.maxFiles)) : 3000;
+  const inventory = walk(root, inventoryLimit);
   const testAudit = options.testAudit === false
     ? { summary: { files: 0, testCases: 0, assertions: 0, filesWithoutAssertions: 0, weakAssertionFiles: 0, skippedTests: 0, filesWithoutNegativeCases: 0 }, results: [] }
     : auditTestFiles(inventory.files);
@@ -158,9 +179,14 @@ export function runProjectChecks(options = {}) {
   })();
   if (trackedEnv.length) for (const file of trackedEnv) add(results, "SEC-CLI-005", "Arquivo .env versionado", "critical", "fail", "Arquivo de ambiente parece estar no Git; remova-o do histórico conforme política e rotacione segredos.", { file });
   else if (!ignored) add(results, "SEC-CLI-006", "Regras de exclusão .env", "medium", "review", "Não foi encontrada regra explícita de exclusão .env.");
+  if (inventory.truncated || inventory.unreadableDirectories.length) {
+    add(results, "SEC-CLI-007", "Cobertura da varredura incompleta", "high", "review",
+      "A varredura pode estar incompleta. Arquivos acima do limite: " + (inventory.truncated ? "sim" : "não") +
+      "; diretórios não lidos: " + inventory.unreadableDirectories.length + ".");
+  }
   if (options.includeSecrets !== false) {
     const scan = secretScan(inventory.files, results);
-    if (scan.capped || inventory.truncated) add(results, "SEC-CLI-007", "Limite da varredura", "medium", "review", "A varredura local atingiu um limite; pode estar incompleta.");
+    if (scan.capped) add(results, "SEC-CLI-007", "Limite da varredura de segredos", "medium", "review", "A análise de padrões de segredo atingiu o limite de 100 ocorrências.");
   }
   if (options.runCommands) runConfigured(root, results);
   const threshold = options.failOn === "never" ? Infinity : RANK[options.failOn] ?? RANK.critical;

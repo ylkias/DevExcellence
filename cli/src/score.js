@@ -47,8 +47,21 @@ export function evaluateAssessment(input, options = {}) {
     }
   }
   const findings = input.findings ?? [];
-  if (!Array.isArray(findings) || findings.some((f) => !f || !SEVERITIES.has(f.severity) || !["open", "accepted", "resolved", "false_positive"].includes(f.status) || typeof f.title !== "string")) {
-    throw new Error("Achados inválidos: informe título, severidade e status válidos.");
+  if (!Array.isArray(findings)) throw new Error("Achados inválidos: findings deve ser uma lista.");
+  const findingIds = new Set();
+  for (const finding of findings) {
+    if (!finding || !SEVERITIES.has(finding.severity) ||
+        !["open", "accepted", "resolved", "false_positive"].includes(finding.status) ||
+        typeof finding.title !== "string" || !finding.title.trim() ||
+        typeof finding.evidence !== "string" || !finding.evidence.trim()) {
+      throw new Error("Achado inválido: título, severidade, status e evidência/justificativa são obrigatórios.");
+    }
+    if (finding.id !== undefined) {
+      if (typeof finding.id !== "string" || !finding.id.trim() || findingIds.has(finding.id)) {
+        throw new Error("Achado inválido: IDs informados devem ser strings não vazias e únicos.");
+      }
+      findingIds.add(finding.id);
+    }
   }
   const minCoverage = options.minimumCoverage ?? input.minimumCoverage ?? 80;
   if (!Number.isFinite(minCoverage) || minCoverage < 0 || minCoverage > 100) throw new Error("Cobertura mínima deve estar entre 0 e 100.");
@@ -76,7 +89,8 @@ export function evaluateAssessment(input, options = {}) {
   const score = evaluated ? round(earned / evaluated * 100) : null;
   const coverage = applicable ? round(evaluated / applicable * 100) : 0;
   const open = (severity) => findings.filter((f) => f.severity === severity && f.status === "open");
-  const critical = open("critical"), high = open("high");
+  const critical = findings.filter((f) => f.severity === "critical" && !["resolved", "false_positive"].includes(f.status));
+  const high = open("high");
   let releaseGate = "PASS";
   if (critical.length) releaseGate = "BLOCKED";
   else if (score === null || coverage < minCoverage) releaseGate = "PROVISIONAL";

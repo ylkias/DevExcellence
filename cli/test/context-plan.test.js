@@ -10,7 +10,7 @@ function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "devexcellence-context-"));
   const skillRoot = path.join(root, "skills", "devexcellence");
   fs.mkdirSync(path.join(skillRoot, "checklists"), { recursive: true });
-  for (const name of ["QUALITY","SECURITY","TESTING","API","DATABASE","INTEGRITY","FRONTEND-UX","FORMATTING","INTERNATIONALIZATION","PRIVACY-LGPD","PERFORMANCE","RESILIENCE","OBSERVABILITY","DELIVERY","SUPPLY-CHAIN","BACKUP-RECOVERY","QUALITY-SCORE"]) {
+  for (const name of ["QUALITY","SECURITY","TESTING","API","DATABASE","INTEGRITY","FRONTEND-UX","FORMATTING","INTERNATIONALIZATION","PRIVACY-LGPD","PERFORMANCE","RESILIENCE","OBSERVABILITY","DELIVERY","SUPPLY-CHAIN","BACKUP-RECOVERY","QUALITY-SCORE","AI-APPLICATIONS","DEVELOPMENT-ARTIFACTS","TRUST-BOUNDARIES"]) {
     fs.writeFileSync(path.join(skillRoot, "checklists", name + ".md"), "# " + name + "\n");
   }
   return { root, skillRoot };
@@ -43,7 +43,10 @@ test("modo amplo inclui todos os checklists sem depender do Git", () => {
   const f = fixture();
   try {
     const plan = createContextPlan({ root: f.root, skillRoot: f.skillRoot, files: [], all: true });
-    assert.equal(plan.modules.length, 17);
+    assert.equal(plan.modules.length, 20);
+    assert.ok(plan.modules.some((item) => item.id === "AI-APPLICATIONS"));
+    assert.ok(plan.modules.some((item) => item.id === "DEVELOPMENT-ARTIFACTS"));
+    assert.ok(plan.modules.some((item) => item.id === "TRUST-BOUNDARIES"));
     assert.equal(plan.mode, "broad");
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
@@ -71,5 +74,14 @@ test("coleta arquivos versionados alterados e untracked em um repositório Git",
     fs.writeFileSync(path.join(f.root, "new.ts"), "export {};\n");
     const changed = collectChangedFiles(f.root);
     assert.deepEqual(changed, ["new.ts", "tracked.js"]);
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test("plano incremental não declara que checklists não selecionados podem ser ignorados", () => {
+  const f = fixture();
+  try {
+    const plan = createContextPlan({ root: f.root, skillRoot: f.skillRoot, files: ["src/api/orders.ts"] });
+    assert.match(plan.guidance, /NÃO reduz a auditoria obrigatória/);
+    assert.match(plan.limitations.join(" "), /nunca substitui nem reduz os 20 checklists obrigatórios/);
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
