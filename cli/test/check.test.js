@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
-import path from "node:path";
+import path from "node:path";\nimport { spawnSync } from "node:child_process";
 import { runProjectChecks, shouldFail } from "../src/check.js";
-function fixture() {
+function requireGit(root) {\n  const init = spawnSync("git", ["init", "-q"], { cwd: root });\n  const add = spawnSync("git", ["add", "-f", "services/api/.env.production"], { cwd: root });\n  return !init.error && init.status === 0 && !add.error && add.status === 0;\n}\nfunction fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),"devexcellence-"));
   fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({scripts:{test:"node --test"}}));
   fs.writeFileSync(path.join(root,"yarn.lock"),"");
@@ -99,5 +99,26 @@ test("marca inventário truncado quando há arquivo além do limite", () => {
     for (let i = 0; i < 6; i++) fs.writeFileSync(path.join(root, `extra-${i}.js`), "export const value = 1;");
     const r = runProjectChecks({ root, includeSecrets: false, maxFiles: 5 });
     assert.ok(r.results.some(x => x.id === "SEC-CLI-007" && x.title === "Cobertura da varredura incompleta"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("detecta arquivo .env versionado em subdiretório", () => {
+  const root = fixture();
+  try {
+    fs.mkdirSync(path.join(root, "services", "api"), { recursive: true });
+    fs.writeFileSync(path.join(root, "services", "api", ".env.production"), "TOKEN=placeholder");
+    const init = requireGit(root);
+    assert.equal(init, true);
+    const r = runProjectChecks({ root, includeSecrets: false });
+    assert.ok(r.results.some(x => x.id === "SEC-CLI-005" && x.file === "services/api/.env.production"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("inclui arquivos PEM e KEY no inventário de possíveis segredos", () => {
+  const root = fixture();
+  try {
+    fs.writeFileSync(path.join(root, "private.pem"), "-----BEGIN PRIVATE KEY-----\\nREDACTED\\n");
+    const r = runProjectChecks({ root });
+    assert.ok(r.results.some(x => x.id === "SEC-CLI-002" && x.file === "private.pem"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

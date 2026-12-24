@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { auditTestFiles } from "./test-audit.js";
 
 const SKIP = new Set([".git", "node_modules", ".next", ".nuxt", "dist", "build", "coverage", ".turbo", ".venv", "vendor", "__pycache__"]);
-const TEXT_EXT = new Set([".js",".jsx",".mjs",".cjs",".ts",".tsx",".json",".yml",".yaml",".toml",".ini",".env",".py",".go",".rs",".java",".kt",".php",".rb",".cs",".sh",".ps1",".sql",".html",".css",".scss",".vue",".svelte",".md",".txt",".xml",".properties"]);
+const TEXT_EXT = new Set([".js",".jsx",".mjs",".cjs",".ts",".tsx",".json",".yml",".yaml",".toml",".ini",".env",".py",".go",".rs",".java",".kt",".php",".rb",".cs",".sh",".ps1",".sql",".html",".css",".scss",".vue",".svelte",".md",".txt",".xml",".properties",".pem",".key",".crt",".cer"]);
 const RANK = { info: 0, low: 1, medium: 2, high: 3, critical: 4 };
 
 function add(results, id, title, severity, status, evidence, extra = {}) {
@@ -42,7 +42,7 @@ export function detectStack(root) {
   if (has("pom.xml","build.gradle","build.gradle.kts")) stack.push("Java/Kotlin");
   if (has("composer.json")) stack.push("PHP");
   if (has("Gemfile")) stack.push("Ruby");
-  if (fs.readdirSync(root).some((n) => /\.csproj$|\.sln$/i.test(n))) stack.push(".NET");
+  try { if (fs.readdirSync(root).some((n) => /\.csproj$|\.sln$/i.test(n))) stack.push(".NET"); } catch { /* inventory reports inaccessible root */ }
   if (has("Dockerfile","compose.yaml","docker-compose.yml")) stack.push("Docker");
   if (has("next.config.js","next.config.mjs","next.config.ts")) stack.push("Next.js");
   return [...new Set(stack)];
@@ -174,8 +174,9 @@ export function runProjectChecks(options = {}) {
     : auditTestFiles(inventory.files);
   results.push(...testAudit.results);
   const trackedEnv = (() => {
-    const r = spawnSync("git", ["ls-files", "--cached", "--", ".env", ".env.*"], { cwd: root, encoding: "utf8" });
-    return !r.error && r.status === 0 ? r.stdout.trim().split(/\r?\n/).filter(Boolean) : [];
+    const r = spawnSync("git", ["ls-files", "--cached"], { cwd: root, encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+    if (r.error || r.status !== 0) return [];
+    return r.stdout.split(/\\r?\\n/).filter((file) => /^\\.env(?:\\.|$)/i.test(path.posix.basename(file)));
   })();
   if (trackedEnv.length) for (const file of trackedEnv) add(results, "SEC-CLI-005", "Arquivo .env versionado", "critical", "fail", "Arquivo de ambiente parece estar no Git; remova-o do histórico conforme política e rotacione segredos.", { file });
   else if (!ignored) add(results, "SEC-CLI-006", "Regras de exclusão .env", "medium", "review", "Não foi encontrada regra explícita de exclusão .env.");
