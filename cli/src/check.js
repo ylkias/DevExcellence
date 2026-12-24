@@ -235,6 +235,9 @@ export function runProjectChecks(options = {}) {
     const scan = secretScan(inventory.files, results);
     if (scan.capped) add(results, "SEC-CLI-007", "Limite da varredura de segredos", "medium", "review", "A análise de padrões de segredo atingiu o limite de 100 ocorrências.");
   }
+  const vulnerability = options.includeVulnerabilities === false
+    ? { available: false, scanned: false, vulnerabilities: 0, skipped: true }
+    : vulnerabilityScan(root, results, options);
   if (options.runCommands) runConfigured(root, results);
   const threshold = options.failOn === "never" ? Infinity : RANK[options.failOn] ?? RANK.critical;
   const blocking = results.some((x) => ["fail","review"].includes(x.status) && RANK[x.severity] >= threshold);
