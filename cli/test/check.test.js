@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { runProjectChecks, shouldFail } from "../src/check.js";
-function checks(options = {}) { return checks({ includeVulnerabilities: false, ...options }); }
+function checks(options = {}) { return runProjectChecks({ includeVulnerabilities: false, ...options }); }
 function requireGit(root) {
   const init = spawnSync("git", ["init", "-q"], { cwd: root });
   const add = spawnSync("git", ["add", "-f", "services/api/.env.production"], { cwd: root });
