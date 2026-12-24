@@ -119,10 +119,31 @@ function auditDockerBuildContext(root, results) {
     const full = path.join(root, ...dockerfile.split("/"));
     let content;
     try { content = fs.readFileSync(full, "utf8"); } catch { continue; }
-    const copiesWholeContext = new RegExp("^\\s*(?:COPY|ADD)\\s+(?:--[^\\s]+\\s+)*\\.\\/?\\s+", "im").test(content);
+    const copiesWholeContext = new RegExp("^\\\\s*(?:COPY|ADD)\\\\s+(?:--[^\\\\s]+\\\\s+)*\\\\.\\\\/?\\\\s+", "im").test(content);
     if (!copiesWholeContext) continue;
     const specificIgnore = full + ".dockerignore";
     const ignorePath = fs.existsSync(specificIgnore) ? specificIgnore : path.join(root, ".dockerignore");
+    let lines = [];
+    if (fs.existsSync(ignorePath)) {
+      try {
+        lines = fs.readFileSync(ignorePath, "utf8").split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
+      } catch {}
+    }
+    const excludesTestDirs = lines.some((line) => /(?:^|\\/)(?:test|tests|__tests__|__mocks__|__fixtures__|__snapshots__)(?:\\/|$)/i.test(line));
+    const excludesTestFiles = lines.some((line) => /(?:\\*\\.test\\.\\*|\\*\\.spec\\.\\*|\\*_test\\.(?:go|py)|test_\\*\\.py)/i.test(line));
+    if (!excludesTestDirs || !excludesTestFiles) {
+      add(results, "PROD-DOCKER-001", "Contexto Docker pode incluir arquivos de teste", "high", "review",
+        !fs.existsSync(ignorePath)
+          ? "Dockerfile copia todo o contexto e não possui .dockerignore específico; arquivos de teste podem entrar na imagem. Crie exclusões e valide a imagem/artefato final."
+          : "As regras do .dockerignore não demonstram exclusão de diretórios e arquivos de teste. Revise os padrões e valide o artefato final.",
+        { file: dockerfile, ignoreFile: fs.existsSync(ignorePath) ? path.relative(root, ignorePath) : null });
+    } else {
+      add(results, "PROD-DOCKER-002", "Exclusões de testes no contexto Docker", "info", "pass",
+        "Foram encontradas regras para diretórios e arquivos de teste em " + path.relative(root, ignorePath) + ". A imagem final ainda precisa passar por production-audit.",
+        { file: dockerfile, ignoreFile: path.relative(root, ignorePath) });
+    }
+  }
+}
 export function runProjectChecks(options = {}) {
   const root = path.resolve(options.root || process.cwd());
   const results = [], stack = detectStack(root);
