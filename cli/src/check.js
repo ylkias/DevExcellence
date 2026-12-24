@@ -284,16 +284,18 @@ export function runProjectChecks(options = {}) {
 export function shouldFail(report) { return report.summary.gate === "FAIL"; }
 export function renderCheckText(report) {
   return ["DevExcellence CLI " + report.version, "Projeto: " + report.projectRoot, "Stack: " + (report.stack.join(", ") || "não identificada"),
-    "Gate: " + report.summary.gate + " | Verificações: " + report.summary.checks + " | Itens para revisão: " + report.summary.findings,\n    "Análise CVE: " + report.summary.vulnerabilityScan.status + " | Vulnerabilidades: " + report.summary.vulnerabilityScan.vulnerabilities,
+    "Gate: " + report.summary.gate + " | Verificações: " + report.summary.checks + " | Itens para revisão: " + report.summary.findings,
+    "Análise CVE: " + report.summary.vulnerabilityScan.status + " | Vulnerabilidades: " + report.summary.vulnerabilityScan.vulnerabilities,
     "Auditoria de testes: " + report.summary.testAudit.files + " arquivo(s), " + report.summary.testAudit.testCases + " caso(s), " + report.summary.testAudit.assertions + " assertion(s), " + report.summary.testAudit.filesWithoutAssertions + " arquivo(s) sem assertions, " + report.summary.testAudit.skippedTests + " teste(s) ignorado(s).", "",
     ...report.results.map((x) => "[" + x.status.toUpperCase() + "] " + x.id + " — " + x.title + " (" + x.severity + ")\n  " + x.evidence),
     "", "Limitações:", ...report.limitations.map((x) => "- " + x)].join("\n");
 }
 export function renderCheckMarkdown(report) {
   return ["# Relatório DevExcellence", "", "- Projeto: " + report.projectRoot, "- Gerado em: " + report.generatedAt,
-    "- Stack: " + (report.stack.join(", ") || "não identificada"), "- Gate: " + report.summary.gate,\n    "- Análise CVE: " + report.summary.vulnerabilityScan.status + " (" + report.summary.vulnerabilityScan.vulnerabilities + " vulnerabilidade(s)); scanner: " + (report.summary.vulnerabilityScan.version || "indisponível"),
+    "- Stack: " + (report.stack.join(", ") || "não identificada"), "- Gate: " + report.summary.gate,
+    "- Análise CVE: " + report.summary.vulnerabilityScan.status + " (" + report.summary.vulnerabilityScan.vulnerabilities + " vulnerabilidade(s)); scanner: " + (report.summary.vulnerabilityScan.version || "indisponível"),
     "- Auditoria de testes: " + report.summary.testAudit.files + " arquivo(s), " + report.summary.testAudit.testCases + " caso(s), " + report.summary.testAudit.assertions + " assertion(s), " + report.summary.testAudit.filesWithoutAssertions + " arquivo(s) sem assertions, " + report.summary.testAudit.skippedTests + " teste(s) ignorado(s).", "",
     "| ID | Verificação | Severidade | Status | Evidência |", "|---|---|---|---|",
-    ...report.results.map((x) => "| " + x.id + " | " + x.title.replaceAll("|","\\|") + " | " + x.severity + " | " + x.status + " | " + x.evidence.replaceAll("|","\\|").replaceAll("\n"," ") + " |"),
+    ...report.results.map((x) => "| " + x.id + " | " + x.title.replaceAll("|", "\\|") + " | " + x.severity + " | " + x.status + " | " + x.evidence.replaceAll("|", "\\|").replaceAll("\n", " ") + " |"),
     "", "## Limitações", ...report.limitations.map((x) => "- " + x), ""].join("\n");
 }
