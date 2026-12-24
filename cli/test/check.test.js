@@ -2,9 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
-import path from "node:path";\nimport { spawnSync } from "node:child_process";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { runProjectChecks, shouldFail } from "../src/check.js";
-function requireGit(root) {\n  const init = spawnSync("git", ["init", "-q"], { cwd: root });\n  const add = spawnSync("git", ["add", "-f", "services/api/.env.production"], { cwd: root });\n  return !init.error && init.status === 0 && !add.error && add.status === 0;\n}\nfunction fixture() {
+function requireGit(root) {
+  const init = spawnSync("git", ["init", "-q"], { cwd: root });
+  const add = spawnSync("git", ["add", "-f", "services/api/.env.production"], { cwd: root });
+  return !init.error && init.status === 0 && !add.error && add.status === 0;
+}
+function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),"devexcellence-"));
   fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({scripts:{test:"node --test"}}));
   fs.writeFileSync(path.join(root,"yarn.lock"),"");
