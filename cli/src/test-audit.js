@@ -13,10 +13,64 @@ const TEST_FILE_PATTERNS = [
 ];
 
 function stripComments(source, extension) {
-  if ([".py", ".rb", ".sh"].includes(extension)) {
-    return source.split(/\r?\n/).map((line) => line.replace(/^\s*#.*$/, "")).join("\n");
+  const hashComments = [".py", ".rb", ".sh", ".php"].includes(extension);
+  const slashComments = ![".py", ".rb", ".sh"].includes(extension);
+  const output = [];
+  let i = 0;
+
+  const blank = (value) => value === "\n" || value === "\r" ? value : " ";
+
+  while (i < source.length) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (hashComments && char === "#") {
+      while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
+      continue;
+    }
+    if (slashComments && char === "/" && next === "/") {
+      i += 2;
+      while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
+      continue;
+    }
+    if (slashComments && char === "/" && next === "*") {
+      i += 2;
+      while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) {
+        output.push(blank(source[i]));
+        i++;
+      }
+      if (i < source.length) i += 2;
+      continue;
+    }
+
+    if (char === "'" || char === '"' || char === "`") {
+      const triple = extension === ".py" && (char === "'" || char === '"') &&
+        source.slice(i, i + 3) === char.repeat(3);
+      const delimiter = triple ? char.repeat(3) : char;
+      output.push(delimiter);
+      i += delimiter.length;
+      while (i < source.length) {
+        if (source.startsWith(delimiter, i)) {
+          output.push(delimiter);
+          i += delimiter.length;
+          break;
+        }
+        if (source[i] === "\\" && i + 1 < source.length) {
+          output.push(blank(source[i]), blank(source[i + 1]));
+          i += 2;
+          continue;
+        }
+        output.push(blank(source[i]));
+        i++;
+      }
+      continue;
+    }
+
+    output.push(char);
+    i++;
   }
-  return source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
+
+  return output.join("");
 }
 
 function isTestFile(file) {
