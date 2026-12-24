@@ -87,7 +87,7 @@ function findTests(text, extension) {
     return [...text.matchAll(/\[(?:Fact|Theory|Test|TestCase)(?:[^\]]*)\][\s\S]{0,180}?\b(?:public\s+)?(?:async\s+)?(?:Task|void)\s+([A-Za-z0-9_]+)\s*\(/g)];
   }
   if (extension === ".php") {
-    return [...text.matchAll(/\bfunction\s+(test[A-Za-z0-9_]*)\s*\(/g), ...text.matchAll(/#\[Test\]|@test\b/g)];
+    return [...text.matchAll(/(?:#\\[Test\\]|@test\\b)?\\s*(?:public\\s+)?function\\s+(?:test[A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*)\\s*\\(/gi)];
   }
   if (extension === ".rb") return [...text.matchAll(/\b(?:it|specify)\s*\(?["'][^"']+["']/g)];
   return [...text.matchAll(/\b(?:it|test)\s*(?:\.\s*(?:skip|only|todo|each|concurrent))?\s*\(/g)];
