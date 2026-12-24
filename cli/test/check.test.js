@@ -122,3 +122,65 @@ test("inclui arquivos PEM e KEY no inventário de possíveis segredos", () => {
     assert.ok(r.results.some(x => x.id === "SEC-CLI-002" && x.file === "private.pem"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+function fakeTrivy(root, report, exitCode = 0) {
+  const script = path.join(root, "fake-trivy.cjs");
+  const payload = report === "INVALID" ? 'process.stdout.write("not-json")' : "process.stdout.write(" + JSON.stringify(JSON.stringify(report)) + ")";
+  fs.writeFileSync(script, 'const args = process.argv.slice(2);\nif (args.includes("--version")) process.stdout.write("Version: 0.99.0\\n");\nelse { ' + payload + '; process.exitCode = ' + exitCode + '; }\n');
+  return { trivyPath: process.execPath, trivyArgs: [script] };
+}
+test("scanner CVEs identifica CVE, pacote, versões, severidade e advisory HTTPS", () => {
+  const root = fixture();
+  try {
+    const options = fakeTrivy(root, { Results: [{ Target: "package-lock.json", Vulnerabilities: [{
+      VulnerabilityID: "GHSA-abcd-1234-efgh", VendorIDs: { nvd: ["CVE-2026-12345"] },
+      PkgName: "example", InstalledVersion: "1.0.0", FixedVersion: "1.0.2",
+      Severity: "HIGH", CVSS: { nvd: { V3Score: 8.1 } },
+      PrimaryURL: "https://nvd.nist.gov/vuln/detail/CVE-2026-12345", Title: "Example vulnerability",
+      DataSource: { Name: "NVD" }
+    }] }] });
+    const report = runProjectChecks({ root, includeSecrets: false, ...options });
+    const finding = report.results.find((item) => item.id === "VULN-CVE");
+    assert.ok(finding);
+    assert.deepEqual(finding.cveIds, ["CVE-2026-12345"]);
+    assert.equal(finding.package, "example");
+    assert.equal(finding.installedVersion, "1.0.0");
+    assert.equal(finding.fixedVersion, "1.0.2");
+    assert.equal(finding.severity, "high");
+    assert.equal(finding.cvss, 8.1);
+    assert.equal(finding.advisoryUrl, "https://nvd.nist.gov/vuln/detail/CVE-2026-12345");
+    assert.equal(report.scope.vulnerabilityScan.status, "completed");
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+test("scanner ausente não declara CVEs limpas", () => {
+  const root = fixture();
+  try {
+    const report = runProjectChecks({ root, includeSecrets: false, trivyPath: path.join(root, "missing-trivy") });
+    assert.equal(report.scope.vulnerabilityScan.status, "not_verified");
+    assert.ok(report.results.some((item) => item.id === "VULN-001" && item.status === "review"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+test("scanner sem vulnerabilidades registra resultado limitado ao inventário identificado", () => {
+  const root = fixture();
+  try {
+    const report = runProjectChecks({ root, includeSecrets: false, ...fakeTrivy(root, { Results: [{ Target: "package-lock.json" }] }) });
+    assert.equal(report.scope.vulnerabilityScan.status, "completed");
+    assert.ok(report.results.some((item) => item.id === "VULN-000" && item.status === "pass"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+test("scanner com JSON inválido não declara análise concluída", () => {
+  const root = fixture();
+  try {
+    const report = runProjectChecks({ root, includeSecrets: false, ...fakeTrivy(root, "INVALID") });
+    assert.equal(report.scope.vulnerabilityScan.status, "error");
+    assert.ok(report.results.some((item) => item.id === "VULN-003" && item.status === "review"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+test("scanner com erro de execução não expõe saída bruta", () => {
+  const root = fixture();
+  try {
+    const report = runProjectChecks({ root, includeSecrets: false, ...fakeTrivy(root, { Results: [] }, 2) });
+    assert.equal(report.scope.vulnerabilityScan.status, "error");
+    assert.ok(report.results.some((item) => item.id === "VULN-002" && !item.evidence.includes("fake-trivy")));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
