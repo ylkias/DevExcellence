@@ -87,7 +87,7 @@ test("detecta Dockerfile aninhado e aplica dockerignore específico", () => {
   try {
     fs.mkdirSync(path.join(root, "services", "api"), { recursive: true });
     fs.writeFileSync(path.join(root, "services", "api", "Dockerfile"), "FROM node:22\nCOPY . .\n");
-    fs.writeFileSync(path.join(root, "services", "api", "Dockerfile.dockerignore"), "**/tests\\n**/*.test.*\\n**/*.spec.*\\n");
+    fs.writeFileSync(path.join(root, "services", "api", "Dockerfile.dockerignore"), "**/tests\n**/*.test.*\n**/*.spec.*\n");
     const r = runProjectChecks({ root, includeSecrets: false });
     assert.ok(r.results.some(x => x.id === "PROD-DOCKER-002" && x.file === "services/api/Dockerfile"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
