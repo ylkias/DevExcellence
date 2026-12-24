@@ -119,7 +119,7 @@ function auditDockerBuildContext(root, results) {
     const full = path.join(root, ...dockerfile.split("/"));
     let content;
     try { content = fs.readFileSync(full, "utf8"); } catch { continue; }
-    const copiesWholeContext = /^\\s*(?:COPY|ADD)\\s+(?:--[^\\s]+\\s+)*\\.\\/?\\s+/im.test(content);
+    const copiesWholeContext = new RegExp("^\\s*(?:COPY|ADD)\\s+(?:--[^\\s]+\\s+)*\\.\\/?\\s+", "im").test(content);
     if (!copiesWholeContext) continue;
     const specificIgnore = full + ".dockerignore";
     const ignorePath = fs.existsSync(specificIgnore) ? specificIgnore : path.join(root, ".dockerignore");
