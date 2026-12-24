@@ -105,10 +105,10 @@ test("reconhece assertions xUnit/NUnit em C#", () => {
 
 test("ignora marcadores de teste e assertions dentro de strings e comentários", () => {
   const source = [
-    'const example = "test(\\'fake\\', expect(value).toBe(true)) https://example.test/*";',
+    `const example = "test('fake', expect(value).toBe(true)) https://example.test/*";`,
     '// test("commented out", () => { expect(false).toBe(true); });',
     '/* it("also commented", () => { assert(false); }); */'
-  ].join("\\n");
+  ].join("\n");
   const f = fixture({ "src/strings.test.js": source });
   try {
     const r = auditTestFiles(f.files);
