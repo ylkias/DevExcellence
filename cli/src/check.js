@@ -174,8 +174,9 @@ export function runProjectChecks(options = {}) {
     : auditTestFiles(inventory.files);
   results.push(...testAudit.results);
   const trackedEnv = (() => {
-    const r = spawnSync("git", ["ls-files", "--cached", "--", ".env", ".env.*"], { cwd: root, encoding: "utf8" });
-    return !r.error && r.status === 0 ? r.stdout.trim().split(/\r?\n/).filter(Boolean) : [];
+    const r = spawnSync("git", ["ls-files", "--cached"], { cwd: root, encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+    if (r.error || r.status !== 0) return [];
+    return r.stdout.split(/\\r?\\n/).filter((file) => /^\\.env(?:\\.|$)/i.test(path.posix.basename(file)));
   })();
   if (trackedEnv.length) for (const file of trackedEnv) add(results, "SEC-CLI-005", "Arquivo .env versionado", "critical", "fail", "Arquivo de ambiente parece estar no Git; remova-o do histórico conforme política e rotacione segredos.", { file });
   else if (!ignored) add(results, "SEC-CLI-006", "Regras de exclusão .env", "medium", "review", "Não foi encontrada regra explícita de exclusão .env.");
