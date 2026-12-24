@@ -106,7 +106,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
     }
     directoriesScanned++;
     for (const entry of entries) {
-      if (filesScanned >= limit) {
+      if (filesScanned > limit) {
         truncated = true;
         return;
       }
@@ -183,7 +183,7 @@ export function auditProductionArtifact(inputPath, options = {}) {
     summary: {
       status: clean ? "PASS" : "BLOCKED",
       clean,
-      filesScanned,
+      filesScanned: Math.min(filesScanned, limit),
       directoriesScanned,
       forbiddenItems: findings.length,
       truncated,
