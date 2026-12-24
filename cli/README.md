@@ -1,4 +1,4 @@
-# DevExcellence CLI 0.4.0
+# DevExcellence CLI 0.5.0
 
 CLI opcional para mantenedores e CI/CD. Não é necessário para instalar ou usar a skill. Requer Node.js 20+ e não possui dependências de runtime.
 
