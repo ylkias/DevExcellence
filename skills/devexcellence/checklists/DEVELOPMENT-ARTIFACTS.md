@@ -4,10 +4,9 @@ This checklist is mandatory for every software-development task, not only tasks 
 
 ## When to check
 
-- [ ] At the beginning of each development task, inspect the existing workspace for temporary development routes, debug/test endpoints, hardcoded credentials, and development-only bypasses.
-- [ ] Before handing off the task, repeat the check against the final diff and the relevant application/configuration files.
-- [ ] On a newly opened project, perform one workspace-level baseline scan. On later tasks, inspect the changed files and the affected route/configuration areas; repeat a broader scan when route, authentication, configuration, or deployment surfaces change.
-- [ ] Search tracked and untracked project source/configuration. Exclude dependency folders, generated output, build artifacts, minified bundles, and vendored code to reduce noise. Never print discovered secret values in logs or the response.
+- [ ] At the beginning of each development task, perform the complete project-wide baseline inspection required by [FULL-AUDIT.md](FULL-AUDIT.md), including route registrations, source/configuration, tracked and untracked files, and relevant Git history when exposure is suspected.
+- [ ] Before handing off the task, repeat the complete audit against the final project state and diff; a targeted review of changed files is supplemental and never replaces the full-project verification.
+- [ ] Search tracked and untracked project source/configuration. Exclude dependency folders, generated output, build artifacts, minified bundles, and vendored code from source analysis to reduce noise; inspect final build artifacts separately where the delivery checklist requires it. Never print discovered secret values in logs or the response.
 
 ## Temporary test and debug endpoints
 
@@ -43,7 +42,7 @@ Search source code, frontend bundles, configuration, scripts, committed environm
 
 - [ ] Automatically clean up a finding when it is clearly a temporary development artifact and its removal does not alter a legitimate product workflow.
 - [ ] If a suspicious endpoint or configuration may have a real business purpose, inspect its usage and ask before deleting it; do not guess.
-- [ ] Run the narrowest relevant tests, route checks, lint/type checks, or build after cleanup.
+- [ ] Run the narrowest relevant tests, route checks, lint/type checks, or build after cleanup in addition to the complete verification matrix.
 - [ ] In the handoff, state whether the checks ran, what temporary artifacts were removed, and what remains unresolved. Never claim a clean scan if search/tool access was unavailable or the scan was not performed.
 
 ## Git hygiene e segredos no histórico

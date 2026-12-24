@@ -12,7 +12,7 @@ A skill continua sendo o produto principal. O CLI 0.4.0 é uma ferramenta separa
 
 ## Planejamento de contexto para reduzir tokens
 
-O planejamento de contexto é aplicado automaticamente pela skill a partir dos arquivos alterados e riscos identificados. O comando abaixo existe apenas para mantenedores que clonaram o repositório DevExcellence e querem inspecionar a heurística; ele não deve ser executado pelo usuário final. A estimativa usa bytes/4 e não representa uso real de tokens. Consulte [TOKEN-EFFICIENCY.md](TOKEN-EFFICIENCY.md).
+O planejamento de contexto prioriza os checklists relacionados aos arquivos alterados e aos riscos identificados. Essa heurística organiza a leitura, mas não reduz nem substitui a auditoria integral obrigatória dos 20 domínios definida em `skills/devexcellence/checklists/FULL-AUDIT.md`. O comando abaixo existe apenas para mantenedores que clonaram o repositório DevExcellence e querem inspecionar a heurística; ele não deve ser executado pelo usuário final. A estimativa usa bytes/4 e não representa uso real de tokens. Consulte [TOKEN-EFFICIENCY.md](TOKEN-EFFICIENCY.md).
 
 ```bash
 node cli/bin/devexcellence.js context-plan

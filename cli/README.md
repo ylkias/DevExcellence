@@ -17,7 +17,7 @@ Esses comandos só são necessários para quem mantém ou integra o próprio CLI
 
 ### context-plan
 
-Seleciona apenas os checklists aplicáveis aos arquivos alterados (staged, unstaged e novos no Git), mantendo QUALITY, SECURITY e TESTING como base. Use múltiplos `--file caminho` para informar escopo manual ou `--all` para incluir todos os módulos. A estimativa de tokens é heurística (bytes/4), não representa a contagem real do provedor.
+Prioriza checklists relacionados aos arquivos alterados (staged, unstaged e novos no Git) para organizar o contexto. Essa seleção é somente uma heurística de priorização: não reduz a auditoria integral obrigatória dos 20 domínios definida em `skills/devexcellence/checklists/FULL-AUDIT.md`. Use múltiplos `--file caminho` para informar escopo manual ou `--all` para listar todos os módulos. A estimativa de tokens é heurística (bytes/4), não representa a contagem real do provedor.
 
 ```bash
 node cli/bin/devexcellence.js context-plan
