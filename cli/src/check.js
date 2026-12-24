@@ -161,12 +161,14 @@ function vulnerabilityScan(root, results, options = {}) {
         installedVersion: safeField(item?.InstalledVersion, "unknown", 128),
         fixedVersion: safeField(item?.FixedVersion, "", 256) || null,
         severity,
+        vulnerabilityStatus: safeField(item?.Status, "unknown", 64),
         cvss: cvss ?? null,
         target: safeField(target?.Target, "", 512),
         vulnerabilityTitle: safeField(item?.Title || item?.Description || vulnerabilityId, vulnerabilityId, 500),
         advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
         references: (Array.isArray(item?.References) ? item.References : []).map(safeAdvisoryUrl).filter(Boolean).slice(0, 20),
         dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
+        dataSourceUrl: safeAdvisoryUrl(item?.DataSource?.URL),
         severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
       findings.push(record);
@@ -176,7 +178,8 @@ function vulnerabilityScan(root, results, options = {}) {
         "Versão instalada: " + record.installedVersion + "; versão corrigida: " + (record.fixedVersion || "não informada") +
         "; CVSS: " + (record.cvss ?? "não informado") + "; fonte: " + (record.dataSource || "não informada") +
         "; origem da severidade: " + (record.severitySource || "não informada") +
-        "; advisory: " + (record.advisoryUrl || "não informado") + ". Confirme a aplicabilidade antes de priorizar a correção.",
+        "; status do advisory: " + record.vulnerabilityStatus + "; advisory: " + (record.advisoryUrl || "não informado") +
+        "; referências HTTPS: " + (record.references.slice(0, 3).join(", ") || "não informadas") + ". Confirme a aplicabilidade antes de priorizar a correção.",
         record);
     }
   }
