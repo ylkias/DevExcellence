@@ -163,7 +163,7 @@ function vulnerabilityScan(root, results, options = {}) {
         severity,
         cvss: cvss ?? null,
         target: safeField(target?.Target, "", 512),
-        title: String(item?.Title || item?.Description || vulnerabilityId).replace(/[\r\n]+/g, " ").slice(0, 500),
+        vulnerabilityTitle: safeField(item?.Title || item?.Description || vulnerabilityId, vulnerabilityId, 500),
         advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
         dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
         severitySource: safeField(item?.SeveritySource, "", 100) || null
