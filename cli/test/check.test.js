@@ -178,6 +178,14 @@ test("scanner sem vulnerabilidades registra resultado limitado ao inventário id
     assert.ok(report.results.some((item) => item.id === "VULN-000" && item.status === "pass"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+test("scanner sem targets reconhecidos marca cobertura como não verificada", () => {
+  const root = fixture();
+  try {
+    const report = runProjectChecks({ root, includeSecrets: false, ...fakeTrivy(root, { Results: [] }) });
+    assert.equal(report.scope.vulnerabilityScan.status, "not_verified");
+    assert.ok(report.results.some((item) => item.id === "VULN-004" && item.status === "review"));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
 test("scanner com JSON inválido não declara análise concluída", () => {
   const root = fixture();
   try {
