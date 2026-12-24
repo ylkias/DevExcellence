@@ -127,3 +127,12 @@ test("preserva chamadas reais após strings com URLs e marcadores de comentário
     assert.equal(r.summary.assertions, 1);
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test("preserva atributos PHP 8 ao remover comentários hash", () => {
+  const f = fixture({ "tests/OrderTest.php": '<?php #[Test] public function testRejectsInvalidOrder() { self::assertTrue($response->isInvalid()); }' });
+  try {
+    const r = auditTestFiles(f.files);
+    assert.equal(r.summary.testCases, 1);
+    assert.equal(r.summary.assertions, 1);
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
