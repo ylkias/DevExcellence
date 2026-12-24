@@ -80,6 +80,52 @@ function secretScan(files, results) {
   }
   return { count, capped: count >= 100 };
 }
+
+function vulnerabilityScan(root, results, options = {}) {
+  const binary = options.trivyPath || "trivy";
+  const probe = spawnSync(binary, ["--version"], { encoding: "utf8", timeout: 10000, windowsHide: true });
+  if (probe.error || probe.status !== 0) {
+    add(results, "VULN-001", "Scanner de vulnerabilidades indisponível", "medium", "review",
+      "Trivy não está instalado ou não pôde ser executado. CVEs de dependências, SO e imagens não foram verificados.");
+    return { available: false, scanned: false, vulnerabilities: 0 };
+  }
+  const run = spawnSync(binary, ["fs", "--scanners", "vuln", "--format", "json", "--quiet", root],
+    { encoding: "utf8", timeout: options.vulnerabilityTimeoutMs || 600000, maxBuffer: 30 * 1024 * 1024, windowsHide: true });
+  if (run.error || run.status !== 0) {
+    add(results, "VULN-002", "Varredura de vulnerabilidades inconclusiva", "high", "review",
+      "Trivy não concluiu a análise. Verifique conectividade para atualização do banco, permissões e logs locais; saída do scanner foi omitida.");
+    return { available: true, scanned: false, vulnerabilities: 0 };
+  }
+  let report;
+  try { report = JSON.parse(run.stdout); }
+  catch {
+    add(results, "VULN-003", "Resultado de vulnerabilidades inválido", "high", "review",
+      "Trivy retornou conteúdo que não pôde ser interpretado como JSON; a cobertura não foi confirmada.");
+    return { available: true, scanned: false, vulnerabilities: 0 };
+  }
+  let count = 0;
+  for (const target of Array.isArray(report.Results) ? report.Results : []) {
+    for (const vuln of Array.isArray(target.Vulnerabilities) ? target.Vulnerabilities : []) {
+      count++;
+      const severity = String(vuln.Severity || "UNKNOWN").toLowerCase();
+      const mapped = ["critical", "high", "medium", "low"].includes(severity) ? severity : "medium";
+      const id = String(vuln.VulnerabilityID || "UNKNOWN").slice(0, 80);
+      const pkg = String(vuln.PkgName || "componente não identificado").slice(0, 160);
+      const installed = String(vuln.InstalledVersion || "desconhecida").slice(0, 100);
+      const fixed = String(vuln.FixedVersion || "").slice(0, 100);
+      const title = String(vuln.Title || "").replace(/[\\r\\n|]/g, " ").slice(0, 240);
+      add(results, "VULN-CVE", id + " — " + pkg, mapped, "fail",
+        "Versão detectada: " + installed + (fixed ? "; versão corrigida informada: " + fixed : "; versão corrigida não informada") +
+        (title ? "; " + title : "") + ".",
+        { file: String(target.Target || "alvo não identificado").slice(0, 300), package: pkg, installedVersion: installed,
+          fixedVersion: fixed || null, advisoryUrl: typeof vuln.PrimaryURL === "string" ? vuln.PrimaryURL : null });
+    }
+  }
+  if (count === 0) add(results, "VULN-000", "Nenhuma vulnerabilidade conhecida detectada", "info", "pass",
+    "Trivy concluiu a análise de vulnerabilidades dos componentes que conseguiu identificar. Isso não prova ausência de falhas desconhecidas.");
+  return { available: true, scanned: true, vulnerabilities: count };
+}
+
 function runConfigured(root, results) {
   const configPath = path.join(root, ".devexcellence", "config.json");
   if (!fs.existsSync(configPath)) return;
@@ -194,10 +240,10 @@ export function runProjectChecks(options = {}) {
   const blocking = results.some((x) => ["fail","review"].includes(x.status) && RANK[x.severity] >= threshold);
   return {
     tool: "DevExcellence CLI", version: "0.4.0", projectRoot: root, generatedAt: new Date().toISOString(), stack,
-    scope: { networkAccess: false, filesUploaded: false, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
+    scope: { networkAccess: vulnerability.scanned, filesUploaded: false, vulnerabilityScan: vulnerability, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
     summary: { checks: results.length, findings: results.filter((x) => ["fail","review"].includes(x.status)).length, gate: blocking ? "FAIL" : "PASS", failOn: options.failOn || "critical", testAudit: testAudit.summary },
     results,
-    limitations: ["Varredura de segredos é heurística e pode gerar falsos positivos/negativos.", "Auditoria de testes é estática/heurística; não identifica com confiabilidade autoria IA/humana e não prova efetividade.", "Não executa SAST/DAST, pentest, análise completa de dependências, mutation testing automático ou teste de carga.", "Comandos externos só executam com opção explícita --run e configuração argv.", "Resultado não é certificação de segurança, qualidade ou conformidade."]
+    limitations: ["Varredura de segredos é heurística e pode gerar falsos positivos/negativos.", "Auditoria de testes é estática/heurística; não identifica com confiabilidade autoria IA/humana e não prova efetividade.", "A análise de CVEs depende do Trivy instalado e de seu banco de vulnerabilidades atualizado; componentes não identificados e vulnerabilidades desconhecidas não são cobertos.", "Não executa SAST/DAST, pentest, mutation testing automático ou teste de carga.", "Comandos externos só executam com opção explícita --run e configuração argv.", "Resultado não é certificação de segurança, qualidade ou conformidade."]
   };
 }
 export function shouldFail(report) { return report.summary.gate === "FAIL"; }
