@@ -100,7 +100,12 @@ function runConfigured(root, results) {
 }
 
 
-function safeField(value, fallback = "", limit = 256) {\n  if (typeof value !== "string") return fallback;\n  const normalized = value.replace(/[\\u0000-\\u001f\\u007f|]/g, " ").replace(/\\s+/g, " ").trim().slice(0, limit);\n  return normalized || fallback;\n}\nfunction safeAdvisoryUrl(value) {
+function safeField(value, fallback = "", limit = 256) {
+  if (typeof value !== "string") return fallback;
+  const normalized = value.replace(/[\u0000-\u001f\u007f|]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit);
+  return normalized || fallback;
+}
+function safeAdvisoryUrl(value) {
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
     const url = new URL(value);
@@ -161,7 +166,8 @@ function vulnerabilityScan(root, results, options = {}) {
         target: safeField(target?.Target, "", 512),
         title: String(item?.Title || item?.Description || vulnerabilityId).replace(/[\r\n]+/g, " ").slice(0, 500),
         advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
-        dataSource: safeField(item?.DataSource?.Name, "", 200) || null,\n        severitySource: safeField(item?.SeveritySource, "", 100) || null
+        dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
+        severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
       findings.push(record);
       add(results, "VULN-CVE", vulnerabilityId + " — " + record.package, severity, "review",
