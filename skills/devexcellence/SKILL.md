@@ -94,6 +94,18 @@ Use [DEVELOPMENT-ARTIFACTS.md](./checklists/DEVELOPMENT-ARTIFACTS.md) on every d
 
 Use [TRUST-BOUNDARIES.md](./checklists/TRUST-BOUNDARIES.md) whenever content, code, dependency, configuration, workflow, or instruction originates outside the already reviewed project baseline. For public-project contributions, this review is a mandatory acceptance gate.
 
+### Vulnerability intelligence and CVE verification
+
+- For every project audit, execute a deterministic filesystem vulnerability scan with Trivy when available (the CLI invokes it by default). If it is missing, report **Not verified**, do not silently skip or claim a clean result, and recommend installation from the official Trivy documentation. The scanner is language/framework agnostic only within the ecosystems, package formats, operating-system packages, and binary metadata it supports; never promise universal coverage.
+- Record scanner version, scan status, detected package, ecosystem/target, installed version, fixed version, vulnerability identifier, CVE aliases, severity, severity source, CVSS when present, data source, and official advisory URL. Record database freshness when exposed; otherwise mark it Not verified.
+- Treat missing scanner, stale/unavailable database, timeout, malformed output, unreadable files, unsupported manifests, and unrecognized binaries as **Not verified/coverage gaps**, never as a clean result.
+- Verify material findings against primary sources: the affected ecosystem's official advisory, vendor security advisory, CVE Program/NVD, OSV, or GitHub Security Advisories as applicable. Do not use blogs/forums as final confirmation.
+- Respect vendor advisories and distribution backports. Severity and fixed versions can differ by ecosystem/vendor; do not overwrite vendor context with NVD severity alone.
+- Distinguish CVE identifiers from GHSA/OSV/vendor identifiers. A vulnerability may have no CVE assigned; do not fabricate one.
+- A clean scanner report means only that no known vulnerability was returned for components identified by the scanner and its current database. It is not proof of absence of vulnerabilities or a substitute for source review, SAST/DAST, or penetration testing.
+
+Use [SUPPLY-CHAIN.md](./checklists/SUPPLY-CHAIN.md) as a mandatory checklist for dependency and CVE work. Official Trivy references: [vulnerability scanning](https://trivy.dev/docs/latest/scanner/vulnerability/) and [filesystem scanning](https://trivy.dev/docs/latest/references/configuration/cli/trivy_filesystem/).
+
 ### Application security patterns from Vibe Coding
 
 During every full-project audit, review these controls across the entire project. If the project has no such feature, record the category as Not applicable with evidence:

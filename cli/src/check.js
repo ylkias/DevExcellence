@@ -99,6 +99,103 @@ function runConfigured(root, results) {
   });
 }
 
+
+function safeField(value, fallback = "", limit = 256) {
+  if (typeof value !== "string") return fallback;
+  const normalized = value.replace(/[\u0000-\u001f\u007f|]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit);
+  return normalized || fallback;
+}
+function safeAdvisoryUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
+  } catch { return null; }
+}
+function vulnerabilityScan(root, results, options = {}) {
+  const binary = options.trivyPath || "trivy";
+  const prefix = Array.isArray(options.trivyArgs) ? options.trivyArgs : [];
+  const spawn = (args) => spawnSync(binary, [...prefix, ...args], {
+    cwd: root, encoding: "utf8", timeout: 600000, maxBuffer: 30 * 1024 * 1024, shell: false
+  });
+  const versionRun = spawn(["--version"]);
+  if (versionRun.error || versionRun.status !== 0) {
+    add(results, "VULN-001", "Scanner de vulnerabilidades indisponível", "medium", "review",
+      "CVEs não foram verificadas. Instale o Trivy e execute novamente; ausência do scanner não significa ausência de vulnerabilidades.");
+    return { status: "not_verified", scanner: "Trivy", available: false, scanned: false, vulnerabilities: 0 };
+  }
+  const version = (versionRun.stdout || "").trim().split(/\r?\n/)[0].slice(0, 120);
+  const run = spawn(["fs", "--scanners", "vuln", "--format", "json", "--quiet", root]);
+  if (run.error || run.status !== 0) {
+    const reason = run.error?.code === "ETIMEDOUT" ? "tempo limite excedido" : "execução retornou erro";
+    add(results, "VULN-002", "Análise de vulnerabilidades não concluída", "high", "review",
+      "Trivy " + reason + ". Verifique conectividade, cache/base de vulnerabilidades, permissões e logs locais; saída bruta foi omitida.");
+    return { status: "error", scanner: "Trivy", available: true, scanned: false, vulnerabilities: 0, version };
+  }
+  let report;
+  try { report = JSON.parse(run.stdout || ""); }
+  catch {
+    add(results, "VULN-003", "Relatório de vulnerabilidades inválido", "high", "review",
+      "Trivy não retornou JSON válido. Nenhuma conclusão sobre CVEs pode ser feita.");
+    return { status: "error", scanner: "Trivy", available: true, scanned: false, vulnerabilities: 0, version };
+  }
+  if (!report || !Array.isArray(report.Results)) {
+    add(results, "VULN-003", "Relatório de vulnerabilidades incompleto", "high", "review",
+      "O JSON do Trivy não contém a estrutura Results esperada. Nenhuma conclusão sobre CVEs pode ser feita.");
+    return { status: "error", scanner: "Trivy", available: true, scanned: false, vulnerabilities: 0, version };
+  }
+  if (report.Results.length === 0) {
+    add(results, "VULN-004", "Nenhum componente reconhecido para análise", "medium", "review",
+      "O Trivy não identificou targets compatíveis no projeto. A cobertura de CVEs não foi confirmada; verifique manifests, lockfiles, formatos e artefatos suportados.");
+    return { status: "not_verified", scanner: "Trivy", available: true, scanned: true, vulnerabilities: 0, version, database: { updateMode: "Trivy default", freshness: "not_reported_by_scanner_output" } };
+  }
+  const findings = [];
+  for (const target of report.Results) {
+    for (const item of (Array.isArray(target?.Vulnerabilities) ? target.Vulnerabilities : [])) {
+      const vulnerabilityId = safeField(item?.VulnerabilityID, "UNKNOWN", 128);
+      const vendorIds = Array.isArray(item?.VendorIDs) ? item.VendorIDs : item?.VendorIDs && typeof item.VendorIDs === "object" ? Object.values(item.VendorIDs).flat() : [];
+      const cveIds = [...new Set([vulnerabilityId, ...vendorIds].filter((id) => typeof id === "string" && /^CVE-\d{4}-\d{4,}$/i.test(id)))];
+      const severityValue = String(item?.Severity || "UNKNOWN").toLowerCase();
+      const severity = ["critical", "high", "medium", "low"].includes(severityValue) ? severityValue : "unknown";
+      const cvssBySource = item?.CVSS && typeof item.CVSS === "object" ? item.CVSS : {};
+      const cvssObjects = [cvssBySource[item?.SeveritySource], ...Object.values(cvssBySource).filter((entry) => entry !== cvssBySource[item?.SeveritySource])].filter(Boolean);
+      const cvss = cvssObjects.map((entry) => Number(entry?.V4Score ?? entry?.V3Score ?? entry?.V2Score)).find((n) => Number.isFinite(n) && n >= 0 && n <= 10);
+      const record = {
+        vulnerabilityId,
+        cveIds,
+        package: safeField(item?.PkgName, "unknown", 256),
+        installedVersion: safeField(item?.InstalledVersion, "unknown", 128),
+        fixedVersion: safeField(item?.FixedVersion, "", 256) || null,
+        severity,
+        vulnerabilityStatus: safeField(item?.Status, "unknown", 64),
+        cvss: cvss ?? null,
+        target: safeField(target?.Target, "", 512),
+        vulnerabilityTitle: safeField(item?.Title || item?.Description || vulnerabilityId, vulnerabilityId, 500),
+        advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
+        references: (Array.isArray(item?.References) ? item.References : []).map(safeAdvisoryUrl).filter(Boolean).slice(0, 20),
+        dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
+        dataSourceUrl: safeAdvisoryUrl(item?.DataSource?.URL),
+        severitySource: safeField(item?.SeveritySource, "", 100) || null
+      };
+      findings.push(record);
+      const findingId = cveIds.length ? "VULN-CVE" : "VULN-ADVISORY";
+      const displayId = cveIds.length ? cveIds.join(", ") : vulnerabilityId;
+      add(results, findingId, displayId + " (" + vulnerabilityId + ") — " + record.package, severity, "review",
+        "Versão instalada: " + record.installedVersion + "; versão corrigida: " + (record.fixedVersion || "não informada") +
+        "; CVSS: " + (record.cvss ?? "não informado") + "; fonte: " + (record.dataSource || "não informada") +
+        "; origem da severidade: " + (record.severitySource || "não informada") +
+        "; status do advisory: " + record.vulnerabilityStatus + "; advisory: " + (record.advisoryUrl || "não informado") +
+        "; referências HTTPS: " + (record.references.slice(0, 3).join(", ") || "não informadas") + ". Confirme a aplicabilidade antes de priorizar a correção.",
+        record);
+    }
+  }
+  if (!findings.length) {
+    add(results, "VULN-000", "Nenhuma vulnerabilidade conhecida identificada", "info", "pass",
+      "Trivy concluiu a análise sem retornar vulnerabilidades conhecidas nos componentes que conseguiu identificar. Isso não comprova ausência de falhas.");
+  }
+  return { status: "completed", scanner: "Trivy", available: true, scanned: true, vulnerabilities: findings.length, version, database: { updateMode: "Trivy default", freshness: "not_reported_by_scanner_output" } };
+}
+
 function auditDockerBuildContext(root, results) {
   const dockerfiles = [];
   function visit(dir, relative = "") {
@@ -176,7 +273,7 @@ export function runProjectChecks(options = {}) {
   const trackedEnv = (() => {
     const r = spawnSync("git", ["ls-files", "--cached"], { cwd: root, encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
     if (r.error || r.status !== 0) return [];
-    return r.stdout.split(/\\r?\\n/).filter((file) => /^\\.env(?:\\.|$)/i.test(path.posix.basename(file)));
+    return r.stdout.split(/\r?\n/).filter((file) => /^\.env(?:\.|$)/i.test(path.posix.basename(file)));
   })();
   if (trackedEnv.length) for (const file of trackedEnv) add(results, "SEC-CLI-005", "Arquivo .env versionado", "critical", "fail", "Arquivo de ambiente parece estar no Git; remova-o do histórico conforme política e rotacione segredos.", { file });
   else if (!ignored) add(results, "SEC-CLI-006", "Regras de exclusão .env", "medium", "review", "Não foi encontrada regra explícita de exclusão .env.");
@@ -189,21 +286,26 @@ export function runProjectChecks(options = {}) {
     const scan = secretScan(inventory.files, results);
     if (scan.capped) add(results, "SEC-CLI-007", "Limite da varredura de segredos", "medium", "review", "A análise de padrões de segredo atingiu o limite de 100 ocorrências.");
   }
+  const vulnerability = options.includeVulnerabilities === false
+    ? { status: "skipped", scanner: "Trivy", available: false, scanned: false, vulnerabilities: 0 }
+    : vulnerabilityScan(root, results, options);
   if (options.runCommands) runConfigured(root, results);
   const threshold = options.failOn === "never" ? Infinity : RANK[options.failOn] ?? RANK.critical;
   const blocking = results.some((x) => ["fail","review"].includes(x.status) && RANK[x.severity] >= threshold);
   return {
-    tool: "DevExcellence CLI", version: "0.4.0", projectRoot: root, generatedAt: new Date().toISOString(), stack,
-    scope: { networkAccess: false, filesUploaded: false, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
-    summary: { checks: results.length, findings: results.filter((x) => ["fail","review"].includes(x.status)).length, gate: blocking ? "FAIL" : "PASS", failOn: options.failOn || "critical", testAudit: testAudit.summary },
+    tool: "DevExcellence CLI", version: "0.5.0", projectRoot: root, generatedAt: new Date().toISOString(), stack,
+    scope: { networkAccess: vulnerability.available, networkReason: "Trivy may download or update its vulnerability database", externalScannerExecuted: vulnerability.available, vulnerabilityScan: vulnerability, secretPatternScan: options.includeSecrets !== false, testFileAudit: options.testAudit !== false, configuredCommandsExecuted: Boolean(options.runCommands) },
+    summary: { checks: results.length, findings: results.filter((x) => ["fail","review"].includes(x.status)).length, gate: blocking ? "FAIL" : "PASS", failOn: options.failOn || "critical", testAudit: testAudit.summary, vulnerabilityScan: vulnerability },
     results,
-    limitations: ["Varredura de segredos é heurística e pode gerar falsos positivos/negativos.", "Auditoria de testes é estática/heurística; não identifica com confiabilidade autoria IA/humana e não prova efetividade.", "Não executa SAST/DAST, pentest, análise completa de dependências, mutation testing automático ou teste de carga.", "Comandos externos só executam com opção explícita --run e configuração argv.", "Resultado não é certificação de segurança, qualidade ou conformidade."]
+    limitations: ["Varredura de segredos é heurística e pode gerar falsos positivos/negativos.", "Auditoria de testes é estática/heurística; não identifica com confiabilidade autoria IA/humana e não prova efetividade.", "A análise de vulnerabilidades depende do Trivy e de sua base local/remota; componentes e formatos não reconhecidos não são cobertos. Trivy pode atualizar bases de dados pela rede.",
+      "A análise de vulnerabilidades não substitui SAST/DAST, pentest, revisão de advisories dos fabricantes ou validação de explorabilidade.", "Comandos externos só executam com opção explícita --run e configuração argv.", "Resultado não é certificação de segurança, qualidade ou conformidade."]
   };
 }
 export function shouldFail(report) { return report.summary.gate === "FAIL"; }
 export function renderCheckText(report) {
   return ["DevExcellence CLI " + report.version, "Projeto: " + report.projectRoot, "Stack: " + (report.stack.join(", ") || "não identificada"),
     "Gate: " + report.summary.gate + " | Verificações: " + report.summary.checks + " | Itens para revisão: " + report.summary.findings,
+    "Análise CVE: " + report.summary.vulnerabilityScan.status + " | Vulnerabilidades: " + report.summary.vulnerabilityScan.vulnerabilities,
     "Auditoria de testes: " + report.summary.testAudit.files + " arquivo(s), " + report.summary.testAudit.testCases + " caso(s), " + report.summary.testAudit.assertions + " assertion(s), " + report.summary.testAudit.filesWithoutAssertions + " arquivo(s) sem assertions, " + report.summary.testAudit.skippedTests + " teste(s) ignorado(s).", "",
     ...report.results.map((x) => "[" + x.status.toUpperCase() + "] " + x.id + " — " + x.title + " (" + x.severity + ")\n  " + x.evidence),
     "", "Limitações:", ...report.limitations.map((x) => "- " + x)].join("\n");
@@ -211,8 +313,9 @@ export function renderCheckText(report) {
 export function renderCheckMarkdown(report) {
   return ["# Relatório DevExcellence", "", "- Projeto: " + report.projectRoot, "- Gerado em: " + report.generatedAt,
     "- Stack: " + (report.stack.join(", ") || "não identificada"), "- Gate: " + report.summary.gate,
+    "- Análise CVE: " + report.summary.vulnerabilityScan.status + " (" + report.summary.vulnerabilityScan.vulnerabilities + " vulnerabilidade(s)); scanner: " + (report.summary.vulnerabilityScan.version || "indisponível"),
     "- Auditoria de testes: " + report.summary.testAudit.files + " arquivo(s), " + report.summary.testAudit.testCases + " caso(s), " + report.summary.testAudit.assertions + " assertion(s), " + report.summary.testAudit.filesWithoutAssertions + " arquivo(s) sem assertions, " + report.summary.testAudit.skippedTests + " teste(s) ignorado(s).", "",
     "| ID | Verificação | Severidade | Status | Evidência |", "|---|---|---|---|",
-    ...report.results.map((x) => "| " + x.id + " | " + x.title.replaceAll("|","\\|") + " | " + x.severity + " | " + x.status + " | " + x.evidence.replaceAll("|","\\|").replaceAll("\n"," ") + " |"),
+    ...report.results.map((x) => "| " + x.id + " | " + x.title.replaceAll("|", "\\|") + " | " + x.severity + " | " + x.status + " | " + x.evidence.replaceAll("|", "\\|").replaceAll("\n", " ") + " |"),
     "", "## Limitações", ...report.limitations.map((x) => "- " + x), ""].join("\n");
 }

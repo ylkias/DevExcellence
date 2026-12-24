@@ -12,7 +12,7 @@ function value(args, flag, fallback) { const i = args.indexOf(flag); return i < 
 function has(args, flag) { return args.includes(flag); }
 function save(file, text) { const target = path.resolve(file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, text, "utf8"); process.stderr.write("Relatório salvo em: " + target + "\n"); }
 function help() {
-  console.log("DevExcellence CLI " + pkg.version + "\n\nComandos:\n  context-plan [--file caminho]* [--all] [--json] [--output arquivo]\n  check [--json] [--output arquivo] [--fail-on critical|high|medium|low|never] [--run] [--no-secrets] [--no-test-audit]\n  production-audit --path <artefato> [--json] [--output arquivo.md] [--max-files 50000]\n  release-audit --path <artefato> [--json] [--output arquivo.md] [--max-files 50000]\n  init [--force] [--project nome]\n  score [--input arquivo] [--json] [--output arquivo.md] [--min-coverage 80]\n\ncontext-plan seleciona checklists a partir do diff; use --all para auditoria ampla. A estimativa de tokens é aproximada.\nproduction-audit é obrigatório após o build e antes de publicar/deployar. Audite o diretório real do artefato, nunca a raiz do repositório. O CLI não usa rede nem envia arquivos.");
+  console.log("DevExcellence CLI " + pkg.version + "\n\nComandos:\n  context-plan [--file caminho]* [--all] [--json] [--output arquivo]\n  check [--json] [--output arquivo] [--fail-on critical|high|medium|low|never] [--run] [--no-secrets] [--no-test-audit] [--no-vulnerabilities]\n  production-audit --path <artefato> [--json] [--output arquivo.md] [--max-files 50000]\n  release-audit --path <artefato> [--json] [--output arquivo.md] [--max-files 50000]\n  init [--force] [--project nome]\n  score [--input arquivo] [--json] [--output arquivo.md] [--min-coverage 80]\n\ncontext-plan seleciona checklists a partir do diff; use --all para auditoria ampla. A estimativa de tokens é aproximada.\nproduction-audit é obrigatório após o build e antes de publicar/deployar. Audite o diretório real do artefato, nunca a raiz do repositório. A análise CVE pode acessar a rede para atualizar a base do Trivy; o projeto é analisado localmente.");
 }
 async function main() {
   const args = process.argv.slice(2), command = args[0] || "help";
@@ -56,7 +56,7 @@ async function main() {
   if (command === "check") {
     const failOn = value(args,"--fail-on","critical");
     if (!["critical","high","medium","low","never"].includes(failOn)) { console.error("--fail-on inválido."); return 2; }
-    const report = runProjectChecks({ runCommands: has(args,"--run"), failOn, includeSecrets: !has(args,"--no-secrets"), testAudit: !has(args,"--no-test-audit") });
+    const report = runProjectChecks({ runCommands: has(args,"--run"), failOn, includeSecrets: !has(args,"--no-secrets"), testAudit: !has(args,"--no-test-audit"), includeVulnerabilities: !has(args,"--no-vulnerabilities") });
     const json = has(args,"--json"), output = value(args,"--output",null);
     if (output) save(output, output.endsWith(".json") ? JSON.stringify(report,null,2)+"\n" : renderCheckMarkdown(report)+"\n");
     console.log(json ? JSON.stringify(report,null,2) : renderCheckText(report));

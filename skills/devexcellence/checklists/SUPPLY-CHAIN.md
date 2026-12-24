@@ -3,7 +3,11 @@
 - [ ] Dependências diretas e transitivas são inventariadas.
 - [ ] Lockfile é versionado e consistente com o gerenciador de pacotes.
 - [ ] Dependências sem uso, duplicadas, abandonadas ou excessivamente permissivas são avaliadas.
-- [ ] Vulnerabilidades conhecidas são verificadas com ferramenta atualizada.
+- [ ] Vulnerabilidades conhecidas são verificadas com scanner atualizado e cobertura documentada (por exemplo, Trivy/OSV-Scanner), abrangendo dependências diretas, transitivas e pacotes de sistema quando suportados.
+- [ ] Para cada achado, registrar identificador (CVE/GHSA/outro), pacote/ecossistema, versão afetada, versão corrigida, severidade, CVSS quando disponível, fonte de dados e advisory oficial.
+- [ ] Confirmar os achados nas bases oficiais do ecossistema, NVD/CVE Program, OSV, GitHub Security Advisories ou avisos do fabricante; considerar backports e divergências de severidade dos fornecedores.
+- [ ] Scanner ausente, base desatualizada, erro, inventário incompleto ou formato não suportado é registrado como cobertura não verificada — nunca como ausência de vulnerabilidades.
+- [ ] A análise documenta a versão do scanner, a data/versão da base quando disponível e os limites de detecção; quando a data da base não for exposta, registra-se como não verificada. Resultado sem achados não é tratado como prova de segurança.
 - [ ] Atualizações consideram impacto, compatibilidade, manutenção e risco de breaking changes.
 - [ ] Origem e integridade de pacotes, imagens de containers e artefatos são verificadas.
 - [ ] Segredos e tokens não são inseridos em manifests, scripts, imagens ou pipelines.
