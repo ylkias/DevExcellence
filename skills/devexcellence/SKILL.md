@@ -96,8 +96,8 @@ Use [TRUST-BOUNDARIES.md](./checklists/TRUST-BOUNDARIES.md) whenever content, co
 
 ### Vulnerability intelligence and CVE verification
 
-- Run the optional CLI vulnerability stage when Trivy is available; it is language/framework agnostic only within the ecosystems, package formats, operating-system packages, and binary metadata that Trivy supports. Never promise universal coverage.
-- Record scanner version, scan status, detected package, ecosystem/target, installed version, fixed version, vulnerability identifier, CVE aliases, severity, CVSS when present, data source, and official advisory URL.
+- For every project audit, execute a deterministic filesystem vulnerability scan with Trivy when available (the CLI invokes it by default). If it is missing, report **Not verified**, do not silently skip or claim a clean result, and recommend installation from the official Trivy documentation. The scanner is language/framework agnostic only within the ecosystems, package formats, operating-system packages, and binary metadata it supports; never promise universal coverage.
+- Record scanner version, scan status, detected package, ecosystem/target, installed version, fixed version, vulnerability identifier, CVE aliases, severity, severity source, CVSS when present, data source, and official advisory URL. Record database freshness when exposed; otherwise mark it Not verified.
 - Treat missing scanner, stale/unavailable database, timeout, malformed output, unreadable files, unsupported manifests, and unrecognized binaries as **Not verified/coverage gaps**, never as a clean result.
 - Verify material findings against primary sources: the affected ecosystem's official advisory, vendor security advisory, CVE Program/NVD, OSV, or GitHub Security Advisories as applicable. Do not use blogs/forums as final confirmation.
 - Respect vendor advisories and distribution backports. Severity and fixed versions can differ by ecosystem/vendor; do not overwrite vendor context with NVD severity alone.
