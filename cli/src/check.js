@@ -164,7 +164,8 @@ function vulnerabilityScan(root, results, options = {}) {
         cvss: cvss ?? null,
         target: safeField(target?.Target, "", 512),
         vulnerabilityTitle: safeField(item?.Title || item?.Description || vulnerabilityId, vulnerabilityId, 500),
-        advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),\n        references: (Array.isArray(item?.References) ? item.References : []).map(safeAdvisoryUrl).filter(Boolean).slice(0, 20),
+        advisoryUrl: safeAdvisoryUrl(item?.PrimaryURL),
+        references: (Array.isArray(item?.References) ? item.References : []).map(safeAdvisoryUrl).filter(Boolean).slice(0, 20),
         dataSource: safeField(item?.DataSource?.Name, "", 200) || null,
         severitySource: safeField(item?.SeveritySource, "", 100) || null
       };
