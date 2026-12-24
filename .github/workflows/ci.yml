@@ -47,10 +47,10 @@ jobs:
         run: |
           artifact="$(mktemp -d)"
           trap 'rm -rf "$artifact"' EXIT
-          printf '%s\\n' 'console.log("ready")' > "$artifact/server.js"
+          printf '%s\n' 'console.log("ready")' > "$artifact/server.js"
           node cli/bin/devexcellence.js production-audit --path "$artifact" --json
           mkdir -p "$artifact/tests"
-          printf '%s\\n' 'test("should not ship", () => {})' > "$artifact/tests/example.test.js"
+          printf '%s\n' 'test("should not ship", () => {})' > "$artifact/tests/example.test.js"
           set +e
           node cli/bin/devexcellence.js production-audit --path "$artifact" --json
           status=$?
