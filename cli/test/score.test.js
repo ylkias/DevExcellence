@@ -11,6 +11,15 @@ test("parcial recebe 50%",()=>assert.equal(evaluateAssessment(assessment("partia
 test("não avaliado reduz cobertura",()=>{const r=evaluateAssessment(assessment("not_assessed"));assert.equal(r.coverage,0);assert.equal(r.releaseGate,"PROVISIONAL");});
 test("não aplicável exige justificativa e sai do denominador",()=>{const a=assessment();a.dimensions[0].controls.push({id:"SEC-002",status:"not_applicable",evidence:"Não se aplica: serviço sem autenticação, validado na arquitetura."});assert.equal(evaluateAssessment(a).coverage,100);a.dimensions[0].controls[1].evidence="";assert.throws(()=>evaluateAssessment(a),/Evidência/);});
 test("achado crítico aberto bloqueia",()=>{const a=assessment();a.findings=[{severity:"critical",status:"open",title:"IDOR confirmado"}];assert.equal(evaluateAssessment(a).releaseGate,"BLOCKED");});
+test("achado crítico aceito continua bloqueando até resolução ou falso positivo justificado",()=>{
+  const a=assessment();
+  a.findings=[{severity:"critical",status:"accepted",title:"Segredo privado exposto"}];
+  assert.equal(evaluateAssessment(a).releaseGate,"BLOCKED");
+  a.findings[0].status="resolved";
+  assert.equal(evaluateAssessment(a).releaseGate,"PASS");
+  a.findings[0].status="false_positive";
+  assert.equal(evaluateAssessment(a).releaseGate,"PASS");
+});
 test("achado alto aberto exige revisão",()=>{const a=assessment();a.findings=[{severity:"high",status:"open",title:"Rate limit ausente"}];assert.equal(evaluateAssessment(a).releaseGate,"REVIEW_REQUIRED");});
 test("relatório mostra cobertura e limitação",()=>{const md=renderScoreMarkdown(evaluateAssessment(assessment()));assert.match(md,/Cobertura/);assert.match(md,/não é certificação/);});
 test("modelo inclui critérios específicos para testes produzidos por IA",()=>{
