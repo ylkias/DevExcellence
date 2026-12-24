@@ -110,3 +110,28 @@ test("bloqueia link simbólico com destino fora do artefato", () => {
     assert.ok(r.forbiddenItems.some(x => x.kind === "symlink"));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test("não marca artefato truncado quando há exatamente o limite de arquivos", () => {
+  const root = fixture();
+  try {
+    write(root, "a.js");
+    write(root, "b.js");
+    const r = auditProductionArtifact(root, { maxFiles: 2 });
+    assert.equal(r.summary.status, "PASS");
+    assert.equal(r.summary.truncated, false);
+    assert.equal(r.summary.filesScanned, 2);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("marca artefato truncado quando existe arquivo além do limite", () => {
+  const root = fixture();
+  try {
+    write(root, "a.js");
+    write(root, "b.js");
+    write(root, "c.js");
+    const r = auditProductionArtifact(root, { maxFiles: 2 });
+    assert.equal(r.summary.status, "BLOCKED");
+    assert.equal(r.summary.truncated, true);
+    assert.equal(r.summary.filesScanned, 2);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
